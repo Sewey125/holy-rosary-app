@@ -10,5 +10,6 @@
     <color name="text_primary">#FF1F2A44</color>
     <color name="text_secondary">#FF6B6B6B</color>
     <color name="text_on_blue_muted">#FFD6DEEE</color>
+    <color name="gold_light">#FFF3E7C0</color>
     <color name="bead_empty">#FFCFCAC0</color>
 </resources>
