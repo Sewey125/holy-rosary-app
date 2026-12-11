@@ -115,7 +115,8 @@ class RosaryAppTest {
                     onView(withId(R.id.prayerName)).check(matches(withText("Hail Mary")))
                     onView(withId(R.id.counterText)).check(matches(withText("Hail Mary $i of 10")))
                     if (d == 0 && i == 6) Screenshots.take("07_hail_mary_6_of_10")
-                    if (i < 10) onView(withId(R.id.alertBanner)).check(matches(not(isDisplayed())))
+                    // Before the first 10 the banner must not show (later, the previous one may still be fading).
+                    if (d == 0 && i < 10) onView(withId(R.id.alertBanner)).check(matches(not(isDisplayed())))
                     next()
                 }
 
