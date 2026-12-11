@@ -12,15 +12,15 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v5
 
     - name: Set up JDK 17
-      uses: actions/setup-java@v4
+      uses: actions/setup-java@v5
       with:
         java-version: '17'
         distribution: 'temurin'
 
-    # The template's gradle-wrapper.jar is only a text placeholder, so install
+    # No Gradle wrapper in this repo (the template's was a broken placeholder), so install
     # Gradle directly (this also caches dependencies between builds).
     - name: Set up Gradle
       uses: gradle/actions/setup-gradle@v4
