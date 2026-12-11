@@ -1,9 +1,10 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.SampleApp" parent="Theme.Material3.DayNight">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+<resources>
+    <style name="Theme.Rosary" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/rosary_blue</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondary">@color/rosary_gold</item>
+        <item name="colorOnSecondary">@color/rosary_blue_dark</item>
+        <item name="android:windowBackground">@color/background</item>
+        <item name="android:statusBarColor">@color/rosary_blue_dark</item>
     </style>
-
-    <style name="Theme.SampleApp" parent="Base.Theme.SampleApp" />
 </resources>

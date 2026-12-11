@@ -2,8 +2,13 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="primary_text">#FF1976D2</color>
-    <color name="secondary_text">#FF666666</color>
-    <color name="button_color">#FF4CAF50</color>
-    <color name="background_color">#FFF5F5F5</color>
+    <color name="rosary_blue">#FF1F3A68</color>
+    <color name="rosary_blue_dark">#FF142847</color>
+    <color name="rosary_gold">#FFC9A227</color>
+    <color name="background">#FFF7F4EE</color>
+    <color name="card">#FFFFFFFF</color>
+    <color name="text_primary">#FF1F2A44</color>
+    <color name="text_secondary">#FF6B6B6B</color>
+    <color name="text_on_blue_muted">#FFD6DEEE</color>
+    <color name="bead_empty">#FFCFCAC0</color>
 </resources>
