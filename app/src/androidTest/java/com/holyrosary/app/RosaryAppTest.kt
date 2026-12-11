@@ -16,6 +16,10 @@ import androidx.test.espresso.matcher.ViewMatchers.isNotEnabled
 import androidx.test.espresso.matcher.ViewMatchers.withEffectiveVisibility
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
+import androidx.test.rule.GrantPermissionRule
+import org.hamcrest.Matchers.containsString
+import org.hamcrest.Matchers.not
+import org.junit.Rule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -24,12 +28,13 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class RosaryAppTest {
 
+    // Grant the microphone up front so the Listen test doesn't stop at a permission dialog.
+    @get:Rule
+    val mic: GrantPermissionRule = GrantPermissionRule.grant(android.Manifest.permission.RECORD_AUDIO)
+
     private fun next() = onView(withId(R.id.nextButton)).perform(click())
 
     private fun nextTimes(n: Int) = repeat(n) { next() }
-
-    private fun continueDialog() =
-        onView(withText("Continue")).inRoot(isDialog()).perform(click())
 
     @Test
     fun homeShowsTodaysMysteries() {
@@ -110,21 +115,23 @@ class RosaryAppTest {
                     onView(withId(R.id.prayerName)).check(matches(withText("Hail Mary")))
                     onView(withId(R.id.counterText)).check(matches(withText("Hail Mary $i of 10")))
                     if (d == 0 && i == 6) Screenshots.take("07_hail_mary_6_of_10")
+                    if (i < 10) onView(withId(R.id.alertBanner)).check(matches(not(isDisplayed())))
                     next()
                 }
+
+                // Alert right after the 10th Hail Mary
+                onView(withId(R.id.alertBanner))
+                    .check(matches(isDisplayed()))
+                    .check(matches(withText(containsString("10 Hail Marys"))))
+                    .check(matches(withText(containsString("$ordinal Joyful Mystery complete"))))
+                if (d == 0) Screenshots.take("08_ten_hail_marys_alert")
+                if (d == 4) Screenshots.take("09_fifth_mystery_alert")
 
                 onView(withId(R.id.prayerName)).check(matches(withText("Glory Be")))
                 onView(withId(R.id.counterText)).check(matches(withText("10 of 10 Hail Marys")))
                 next()
                 onView(withId(R.id.prayerName)).check(matches(withText("O My Jesus")))
                 next()
-
-                // Alert: mystery complete
-                onView(withText("$ordinal Joyful Mystery complete"))
-                    .inRoot(isDialog()).check(matches(isDisplayed()))
-                if (d == 0) Screenshots.take("08_first_mystery_complete_alert")
-                if (d == 4) Screenshots.take("09_fifth_mystery_complete_alert")
-                continueDialog()
             }
 
             // Closing prayers
@@ -155,6 +162,29 @@ class RosaryAppTest {
             Screenshots.take("12_end_confirmation")
             onView(withText("Keep praying")).inRoot(isDialog()).perform(click())
             onView(withId(R.id.prayerName)).check(matches(withText("Our Father")))
+        }
+    }
+
+    @Test
+    fun listenButtonTurnsVoiceOnAndOff() {
+        val intent = Intent(ApplicationProvider.getApplicationContext(), PrayerActivity::class.java)
+            .putExtra(PrayerActivity.EXTRA_SET, MysterySet.GLORIOUS.name)
+        ActivityScenario.launch<PrayerActivity>(intent).use { scenario ->
+            onView(withId(R.id.micButton)).check(matches(withText("Listen"))).perform(click())
+            onView(withId(R.id.micButton)).check(matches(withText("Stop")))
+            onView(withId(R.id.heardText)).check(matches(isDisplayed()))
+            Thread.sleep(8000) // first run unpacks the speech model
+            Screenshots.take("13_listening") // shows "Listening…" or the voice error
+            // The CI emulator may have no microphone, in which case listening already stopped.
+            var stillOn = false
+            scenario.onActivity { a ->
+                stillOn = a.findViewById<android.widget.Button>(R.id.micButton).text == "Stop"
+            }
+            if (stillOn) onView(withId(R.id.micButton)).perform(click())
+            onView(withId(R.id.micButton)).check(matches(withText("Listen")))
+            // Tapping Next still works with voice off
+            next()
+            onView(withId(R.id.prayerName)).check(matches(withText("Apostles' Creed")))
         }
     }
 }

@@ -4,6 +4,8 @@
 
     <!-- Used to buzz the phone when a mystery (decade) is finished -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Used to hear the prayers and count them (speech stays on the phone) -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <application
         android:allowBackup="true"

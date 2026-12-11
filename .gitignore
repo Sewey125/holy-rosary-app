@@ -43,3 +43,6 @@ apk/
 
 # Screenshots downloaded from the emulator test run
 test-screenshots/
+
+# Vosk speech model (downloaded by the build)
+app/src/main/assets/model-en-us/

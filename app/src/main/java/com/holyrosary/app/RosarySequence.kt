@@ -3,37 +3,53 @@ package com.holyrosary.app
 /**
  * One prayer in the Rosary. [decade] is [RosarySequence.OPENING], 0..4 for the five
  * mysteries, or [RosarySequence.CLOSING].
+ *
+ * [triggers] are words heard near the end of the prayer; when voice tracking hears one,
+ * the prayer counts as said.
  */
 data class RosaryStep(
     val prayerName: String,
     val text: String,
     val decade: Int,
+    val triggers: Set<String>,
     val hailMaryNumber: Int = 0,
     val hailMaryTotal: Int = 0,
-    val endsDecade: Boolean = false,
+    val completesTen: Boolean = false,
+    val isAnnouncement: Boolean = false,
 )
 
 object RosarySequence {
     const val OPENING = -1
     const val CLOSING = 5
 
+    // Words that only appear at the end of each prayer.
+    private val SIGN_OF_THE_CROSS = setOf("spirit")
+    private val CREED = setOf("everlasting")
+    private val OUR_FATHER = setOf("evil")
+    private val HAIL_MARY = setOf("death")
+    private val GLORY_BE = setOf("end")
+    private val FATIMA = setOf("mercy")
+    private val HAIL_HOLY_QUEEN = setOf("promises", "christ")
+    private val CLOSING_PRAYER = setOf("lord")
+
     fun build(set: MysterySet): List<RosaryStep> {
         val steps = mutableListOf<RosaryStep>()
 
         // Opening prayers on the crucifix and first beads
-        steps += RosaryStep("Sign of the Cross", Prayers.SIGN_OF_THE_CROSS, OPENING)
-        steps += RosaryStep("Apostles' Creed", Prayers.APOSTLES_CREED, OPENING)
-        steps += RosaryStep("Our Father", Prayers.OUR_FATHER, OPENING)
+        steps += RosaryStep("Sign of the Cross", Prayers.SIGN_OF_THE_CROSS, OPENING, SIGN_OF_THE_CROSS)
+        steps += RosaryStep("Apostles' Creed", Prayers.APOSTLES_CREED, OPENING, CREED)
+        steps += RosaryStep("Our Father", Prayers.OUR_FATHER, OPENING, OUR_FATHER)
         listOf("faith", "hope", "charity").forEachIndexed { i, virtue ->
             steps += RosaryStep(
                 "Hail Mary",
                 "For an increase in $virtue\n\n${Prayers.HAIL_MARY}",
                 OPENING,
+                HAIL_MARY,
                 hailMaryNumber = i + 1,
                 hailMaryTotal = 3,
             )
         }
-        steps += RosaryStep("Glory Be", Prayers.GLORY_BE, OPENING)
+        steps += RosaryStep("Glory Be", Prayers.GLORY_BE, OPENING, GLORY_BE)
 
         // The five decades
         set.mysteries.forEachIndexed { d, mystery ->
@@ -42,20 +58,39 @@ object RosarySequence {
                 "${mystery.title}\n\n${mystery.reflection}\n\n" +
                     "Fruit of the mystery: ${mystery.fruit}\n${mystery.scripture}",
                 d,
+                setOf("mystery", mystery.title.lowercase().split(" ").last()),
+                isAnnouncement = true,
             )
-            steps += RosaryStep("Our Father", Prayers.OUR_FATHER, d)
+            steps += RosaryStep("Our Father", Prayers.OUR_FATHER, d, OUR_FATHER)
             for (i in 1..10) {
-                steps += RosaryStep("Hail Mary", Prayers.HAIL_MARY, d, hailMaryNumber = i, hailMaryTotal = 10)
+                steps += RosaryStep(
+                    "Hail Mary", Prayers.HAIL_MARY, d, HAIL_MARY,
+                    hailMaryNumber = i, hailMaryTotal = 10, completesTen = i == 10,
+                )
             }
-            steps += RosaryStep("Glory Be", Prayers.GLORY_BE, d)
-            steps += RosaryStep("O My Jesus", Prayers.FATIMA_PRAYER, d, endsDecade = true)
+            steps += RosaryStep("Glory Be", Prayers.GLORY_BE, d, GLORY_BE)
+            steps += RosaryStep("O My Jesus", Prayers.FATIMA_PRAYER, d, FATIMA)
         }
 
         // Closing prayers
-        steps += RosaryStep("Hail, Holy Queen", Prayers.HAIL_HOLY_QUEEN, CLOSING)
-        steps += RosaryStep("Closing Prayer", Prayers.CLOSING_PRAYER, CLOSING)
-        steps += RosaryStep("Sign of the Cross", Prayers.SIGN_OF_THE_CROSS, CLOSING)
+        steps += RosaryStep("Hail, Holy Queen", Prayers.HAIL_HOLY_QUEEN, CLOSING, HAIL_HOLY_QUEEN)
+        steps += RosaryStep("Closing Prayer", Prayers.CLOSING_PRAYER, CLOSING, CLOSING_PRAYER)
+        steps += RosaryStep("Sign of the Cross", Prayers.SIGN_OF_THE_CROSS, CLOSING, SIGN_OF_THE_CROSS)
 
         return steps
+    }
+
+    /** Every word the voice recognizer should listen for, as a Vosk grammar (JSON array). */
+    fun voiceGrammar(): String {
+        val words = sortedSetOf<String>()
+        MysterySet.values().forEach { set ->
+            build(set).forEach { step ->
+                words += PrayerMatcher.words(step.prayerName)
+                words += PrayerMatcher.words(step.text)
+            }
+        }
+        words += listOf("first", "second", "third", "fourth", "fifth", "mystery")
+        // "[unk]" lets Vosk ignore words that are not in the prayers.
+        return (words + "[unk]").joinToString(", ", "[", "]") { "\"$it\"" }
     }
 }

@@ -1,6 +1,8 @@
 package com.holyrosary.app
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.media.RingtoneManager
@@ -15,18 +17,29 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.progressindicator.LinearProgressIndicator
 
-/** Walks through the Rosary one prayer at a time, counting beads and decades. */
-class PrayerActivity : AppCompatActivity() {
+/**
+ * Walks through the Rosary one prayer at a time, counting beads and decades.
+ * Prayers advance with the Next button, or by voice when Listen is on.
+ */
+class PrayerActivity : AppCompatActivity(), VoiceListener.Callback {
 
     private lateinit var set: MysterySet
     private lateinit var steps: List<RosaryStep>
     private var index = 0
+    private var completed = false
+
+    private lateinit var matcher: PrayerMatcher
+    private lateinit var voice: VoiceListener
+    /** The user turned listening on (kept while the app is paused). */
+    private var voiceWanted = false
 
     private lateinit var stageText: TextView
     private lateinit var mysteryTitle: TextView
@@ -39,6 +52,19 @@ class PrayerActivity : AppCompatActivity() {
     private lateinit var overallProgress: LinearProgressIndicator
     private lateinit var previousButton: Button
     private lateinit var nextButton: Button
+    private lateinit var micButton: Button
+    private lateinit var heardText: TextView
+    private lateinit var alertBanner: TextView
+    private val hideBanner = Runnable { alertBanner.visibility = View.GONE }
+
+    private val micPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) {
+                startVoice()
+            } else {
+                Toast.makeText(this, "Microphone permission is needed to count prayers by voice.", Toast.LENGTH_LONG).show()
+            }
+        }
 
     private val decadeDots = mutableListOf<View>()
     private val beads = mutableListOf<View>()
@@ -58,6 +84,9 @@ class PrayerActivity : AppCompatActivity() {
             ?: MysterySet.forToday()
         steps = RosarySequence.build(set)
         index = (savedInstanceState?.getInt(KEY_INDEX) ?: 0).coerceIn(0, steps.lastIndex)
+        voiceWanted = savedInstanceState?.getBoolean(KEY_VOICE) ?: false
+        matcher = PrayerMatcher(steps)
+        voice = VoiceListener(this, this)
 
         stageText = findViewById(R.id.stageText)
         mysteryTitle = findViewById(R.id.mysteryTitle)
@@ -70,29 +99,104 @@ class PrayerActivity : AppCompatActivity() {
         overallProgress = findViewById(R.id.overallProgress)
         previousButton = findViewById(R.id.previousButton)
         nextButton = findViewById(R.id.nextButton)
+        micButton = findViewById(R.id.micButton)
+        heardText = findViewById(R.id.heardText)
+        alertBanner = findViewById(R.id.alertBanner)
 
         addDots(findViewById(R.id.decadeRow), 5, 12, decadeDots)
         addDots(beadRow, 10, 20, beads)
         overallProgress.max = steps.size
 
-        nextButton.setOnClickListener { advance() }
+        nextButton.setOnClickListener {
+            matcher.skipHeard()
+            advance()
+        }
         previousButton.setOnClickListener {
+            matcher.skipHeard()
             if (index > 0) {
                 index--
                 render()
             }
         }
+        micButton.setOnClickListener { toggleVoice() }
         findViewById<Button>(R.id.closeButton).setOnClickListener { confirmExit() }
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = confirmExit()
         })
 
         render()
+        updateMicButton()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (voiceWanted && !completed && hasMicPermission()) startVoice()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        voice.stop() // never listen in the background; resumes in onResume
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        voice.stop()
+        alertBanner.removeCallbacks(hideBanner)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putInt(KEY_INDEX, index)
+        outState.putBoolean(KEY_VOICE, voiceWanted)
+    }
+
+    // ---- Voice tracking ----
+
+    private fun hasMicPermission() =
+        ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) ==
+            PackageManager.PERMISSION_GRANTED
+
+    private fun toggleVoice() {
+        if (voiceWanted) {
+            voiceWanted = false
+            voice.stop()
+            heardText.visibility = View.GONE
+            updateMicButton()
+        } else if (hasMicPermission()) {
+            startVoice()
+        } else {
+            micPermission.launch(Manifest.permission.RECORD_AUDIO)
+        }
+    }
+
+    private fun startVoice() {
+        voiceWanted = true
+        heardText.visibility = View.VISIBLE
+        if (!voice.isListening) heardText.text = "Getting voice recognition ready…"
+        updateMicButton()
+        voice.start()
+    }
+
+    private fun updateMicButton() {
+        micButton.text = getString(if (voiceWanted) R.string.stop_listening else R.string.listen)
+    }
+
+    override fun onListening() {
+        heardText.text = "Listening… pray aloud"
+    }
+
+    override fun onHeard(text: String, isFinal: Boolean) {
+        if (completed || text.isBlank()) return
+        heardText.text = "Heard: …" + text.split(" ").takeLast(8).joinToString(" ")
+        val prayersSaid = matcher.process(text, index, isFinal)
+        repeat(prayersSaid) { if (!completed) advance() }
+    }
+
+    override fun onVoiceError(message: String) {
+        voiceWanted = false
+        updateMicButton()
+        heardText.visibility = View.VISIBLE
+        heardText.text = message
     }
 
     /** Called when the current prayer has been said. */
@@ -104,7 +208,7 @@ class PrayerActivity : AppCompatActivity() {
         }
         index++
         render()
-        if (finished.endsDecade) onDecadeComplete(finished.decade)
+        if (finished.completesTen) onTenHailMarys(finished.decade)
     }
 
     private fun render() {
@@ -160,22 +264,21 @@ class PrayerActivity : AppCompatActivity() {
         nextButton.text = if (index == steps.lastIndex) "Finish" else getString(R.string.next)
     }
 
-    private fun onDecadeComplete(decade: Int) {
+    /** 10 Hail Marys done: buzz, chime and show a banner (no pop-up, so voice keeps going). */
+    private fun onTenHailMarys(decade: Int) {
         alert()
-        val mystery = set.mysteries[decade]
-        val next = if (decade < 4) {
-            "Next: the ${MysterySet.ordinal(decade + 1).lowercase()} mystery, ${set.mysteries[decade + 1].title}."
-        } else {
-            "All five mysteries are prayed. Continue with the closing prayers."
-        }
-        MaterialAlertDialogBuilder(this)
-            .setTitle("${MysterySet.ordinal(decade)} ${set.singular} Mystery complete")
-            .setMessage("${mystery.title}\n\n$next")
-            .setPositiveButton("Continue", null)
-            .show()
+        alertBanner.text = "10 Hail Marys ✓  ${MysterySet.ordinal(decade)} ${set.singular} Mystery complete\n" +
+            "Now the Glory Be"
+        alertBanner.visibility = View.VISIBLE
+        alertBanner.removeCallbacks(hideBanner)
+        alertBanner.postDelayed(hideBanner, BANNER_MS)
     }
 
     private fun onRosaryComplete() {
+        completed = true
+        voiceWanted = false
+        voice.stop()
+        updateMicButton()
         alert()
         MaterialAlertDialogBuilder(this)
             .setTitle("Rosary complete")
@@ -249,5 +352,7 @@ class PrayerActivity : AppCompatActivity() {
     companion object {
         const val EXTRA_SET = "mystery_set"
         private const val KEY_INDEX = "step_index"
+        private const val KEY_VOICE = "voice_on"
+        private const val BANNER_MS = 6000L
     }
 }

@@ -26,10 +26,38 @@ class RosarySequenceTest {
     }
 
     @Test
-    fun eachDecadeEndsOnceWithFatimaPrayer() {
-        val enders = steps.filter { it.endsDecade }
-        assertEquals(listOf(0, 1, 2, 3, 4), enders.map { it.decade })
-        assertTrue(enders.all { it.text == Prayers.FATIMA_PRAYER })
+    fun alertFiresOnTenthHailMaryOfEachDecade() {
+        val tens = steps.filter { it.completesTen }
+        assertEquals(listOf(0, 1, 2, 3, 4), tens.map { it.decade })
+        assertTrue(tens.all { it.hailMaryNumber == 10 })
+    }
+
+    @Test
+    fun everyStepCanBeHeard() {
+        assertTrue(steps.all { it.triggers.isNotEmpty() })
+    }
+
+    @Test
+    fun triggerWordsOnlyAppearAtTheEndOfEachPrayer() {
+        // The trigger must not appear early in the prayer, or a prayer would count too soon.
+        steps.filter { !it.isAnnouncement }.forEach { step ->
+            val words = PrayerMatcher.words(step.text)
+            val firstHit = words.indexOfFirst { it in step.triggers }
+            assertTrue("${step.prayerName}: no trigger in text", firstHit >= 0)
+            assertTrue(
+                "${step.prayerName}: trigger '${words[firstHit]}' heard too early",
+                firstHit >= words.size - 6,
+            )
+        }
+    }
+
+    @Test
+    fun grammarIsValidJsonListOfWords() {
+        val grammar = RosarySequence.voiceGrammar()
+        assertTrue(grammar.startsWith("[\"") && grammar.endsWith("\"[unk]\"]"))
+        listOf("hail", "mary", "death", "amen", "evil", "everlasting", "mercy").forEach {
+            assertTrue("missing $it", grammar.contains("\"$it\""))
+        }
     }
 
     @Test

@@ -6,4 +6,6 @@
     <string name="next">Next</string>
     <string name="previous">Back</string>
     <string name="end">End</string>
+    <string name="listen">Listen</string>
+    <string name="stop_listening">Stop</string>
 </resources>
