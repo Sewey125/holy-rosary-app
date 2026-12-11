@@ -37,3 +37,6 @@ Thumbs.db
 
 # Android Profiling
 *.hprof
+
+# Downloaded APKs
+apk/
