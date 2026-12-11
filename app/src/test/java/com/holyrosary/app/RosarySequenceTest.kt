@@ -55,7 +55,8 @@ class RosarySequenceTest {
     fun grammarIsMadeOfWholePrayerPhrases() {
         val phrases = RosarySequence.voicePhrases()
         listOf(
-            "hail mary full of grace",
+            "hail mary",
+            "full of grace",
             "the lord is with thee",
             "now and at the hour of our death",
             "amen",
