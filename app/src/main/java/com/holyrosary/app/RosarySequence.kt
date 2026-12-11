@@ -22,15 +22,16 @@ object RosarySequence {
     const val OPENING = -1
     const val CLOSING = 5
 
-    // Words that only appear at the end of each prayer.
-    private val SIGN_OF_THE_CROSS = setOf("spirit")
-    private val CREED = setOf("everlasting")
-    private val OUR_FATHER = setOf("evil")
-    private val HAIL_MARY = setOf("death")
-    private val GLORY_BE = setOf("end")
+    // Words that only appear at the end of each prayer. "amen" is a backup for when the
+    // word before it is misheard (e.g. "death" heard as "day").
+    private val SIGN_OF_THE_CROSS = setOf("spirit", "amen")
+    private val CREED = setOf("everlasting", "amen")
+    private val OUR_FATHER = setOf("evil", "amen")
+    private val HAIL_MARY = setOf("death", "amen")
+    private val GLORY_BE = setOf("end", "amen")
     private val FATIMA = setOf("mercy")
     private val HAIL_HOLY_QUEEN = setOf("promises", "christ")
-    private val CLOSING_PRAYER = setOf("lord")
+    private val CLOSING_PRAYER = setOf("lord", "amen")
 
     fun build(set: MysterySet): List<RosaryStep> {
         val steps = mutableListOf<RosaryStep>()
@@ -80,17 +81,39 @@ object RosarySequence {
         return steps
     }
 
-    /** Every word the voice recognizer should listen for, as a Vosk grammar (JSON array). */
-    fun voiceGrammar(): String {
-        val words = sortedSetOf<String>()
-        MysterySet.values().forEach { set ->
-            build(set).forEach { step ->
-                words += PrayerMatcher.words(step.prayerName)
-                words += PrayerMatcher.words(step.text)
+    /**
+     * The phrases the voice recognizer listens for, as a Vosk grammar (JSON array).
+     *
+     * Whole prayer phrases ("hail mary full of grace", "the lord is with thee", ...) make
+     * Vosk snap what it hears onto the real prayer, which is far more reliable with a quiet
+     * phone mic and background noise than listening for single words. No "[unk]" entry:
+     * with it, unclear speech was dropped and almost nothing was heard.
+     */
+    fun voiceGrammar(): String = voicePhrases().joinToString(", ", "[", "]") { "\"$it\"" }
+
+    fun voicePhrases(): Set<String> {
+        val phrases = sortedSetOf<String>()
+        fun addClauses(text: String) {
+            text.split(Regex("[.,;:!?\\n]+")).forEach { part ->
+                val words = PrayerMatcher.words(part)
+                // Skip the "V." / "R." markers in the Hail, Holy Queen.
+                if (words.isNotEmpty() && !(words.size == 1 && words[0].length == 1)) {
+                    phrases += words.joinToString(" ")
+                }
             }
         }
-        words += listOf("first", "second", "third", "fourth", "fifth", "mystery")
-        // "[unk]" lets Vosk ignore words that are not in the prayers.
-        return (words + "[unk]").joinToString(", ", "[", "]") { "\"$it\"" }
+        listOf(
+            Prayers.SIGN_OF_THE_CROSS, Prayers.APOSTLES_CREED, Prayers.OUR_FATHER,
+            Prayers.HAIL_MARY, Prayers.GLORY_BE, Prayers.FATIMA_PRAYER,
+            Prayers.HAIL_HOLY_QUEEN, Prayers.CLOSING_PRAYER,
+        ).forEach(::addClauses)
+        listOf("faith", "hope", "charity").forEach { phrases += "for an increase in $it" }
+        MysterySet.values().forEach { set ->
+            set.mysteries.forEachIndexed { d, mystery ->
+                addClauses("the ${MysterySet.ordinal(d)} ${set.singular} mystery")
+                addClauses(mystery.title)
+            }
+        }
+        return phrases
     }
 }

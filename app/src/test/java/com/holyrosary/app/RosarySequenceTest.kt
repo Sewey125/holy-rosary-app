@@ -52,12 +52,23 @@ class RosarySequenceTest {
     }
 
     @Test
-    fun grammarIsValidJsonListOfWords() {
+    fun grammarIsMadeOfWholePrayerPhrases() {
+        val phrases = RosarySequence.voicePhrases()
+        listOf(
+            "hail mary full of grace",
+            "the lord is with thee",
+            "now and at the hour of our death",
+            "amen",
+            "world without end",
+            "deliver us from evil",
+            "the first joyful mystery",
+            "the annunciation",
+        ).forEach { assertTrue("missing phrase '$it'", it in phrases) }
+        // No catch-all "[unk]" (it made Vosk drop unclear speech) and no "V."/"R." markers.
+        assertTrue(phrases.none { it.contains("unk") || it.length == 1 })
         val grammar = RosarySequence.voiceGrammar()
-        assertTrue(grammar.startsWith("[\"") && grammar.endsWith("\"[unk]\"]"))
-        listOf("hail", "mary", "death", "amen", "evil", "everlasting", "mercy").forEach {
-            assertTrue("missing $it", grammar.contains("\"$it\""))
-        }
+        assertTrue(grammar.startsWith("[\"") && grammar.endsWith("\"]"))
+    }
     }
 
     @Test

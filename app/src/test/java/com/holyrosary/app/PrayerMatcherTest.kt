@@ -85,4 +85,38 @@ class PrayerMatcherTest {
         val m = PrayerMatcher(steps)
         assertEquals(0, m.process("hello can you hear me", firstHailMary, isFinal = true))
     }
+
+    @Test
+    fun amenCountsWhenDeathIsMisheard() {
+        val m = PrayerMatcher(steps)
+        assertEquals(1, m.process("pray for us sinners now and at the hour of our day amen", firstHailMary, true))
+    }
+
+    @Test
+    fun amenInTheNextUtteranceIsNotCountedAgain() {
+        val m = PrayerMatcher(steps)
+        assertEquals(1, m.process("now and at the hour of our death", firstHailMary, true))
+        // Vosk split the utterance right before "amen".
+        assertEquals(0, m.process("amen", firstHailMary + 1, true))
+        assertEquals(1, m.process("amen hail mary full of grace now and at the hour of our death", firstHailMary + 1, true))
+    }
+
+    @Test
+    fun finalResultAfterPartialsDoesNotDoubleCount() {
+        val m = PrayerMatcher(steps)
+        var index = firstHailMary
+        index += m.process("holy mary mother of god pray for us sinners now and at the hour of our death", index, false)
+        index += m.process("holy mary mother of god pray for us sinners now and at the hour of our death amen", index, false)
+        // The final result revises earlier words, shifting the positions.
+        index += m.process("mary mother god pray for us sinners now and at the hour of our death amen", index, true)
+        assertEquals(firstHailMary + 1, index)
+    }
+
+    @Test
+    fun missedGloryBeEndingIsCaughtByTheFatimaPrayer() {
+        val m = PrayerMatcher(steps)
+        val gloryBe = steps.indexOfFirst { it.decade == 0 && it.prayerName == "Glory Be" }
+        val said = "glory be to the father and ever shall be world with in heaven " + Prayers.FATIMA_PRAYER
+        assertEquals(2, m.process(said, gloryBe, true))
+    }
 }
