@@ -40,3 +40,6 @@ Thumbs.db
 
 # Downloaded APKs
 apk/
+
+# Screenshots downloaded from the emulator test run
+test-screenshots/
