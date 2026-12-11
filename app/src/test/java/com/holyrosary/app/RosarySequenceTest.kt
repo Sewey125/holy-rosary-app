@@ -69,7 +69,6 @@ class RosarySequenceTest {
         val grammar = RosarySequence.voiceGrammar()
         assertTrue(grammar.startsWith("[\"") && grammar.endsWith("\"]"))
     }
-    }
 
     @Test
     fun decadeOpensWithMysteryAnnouncement() {
