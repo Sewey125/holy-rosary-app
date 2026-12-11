@@ -60,7 +60,7 @@ class RosarySequenceTest {
             "now and at the hour of our death",
             "amen",
             "world without end",
-            "deliver us from evil",
+            "but deliver us from evil",
             "the first joyful mystery",
             "the annunciation",
         ).forEach { assertTrue("missing phrase '$it'", it in phrases) }
