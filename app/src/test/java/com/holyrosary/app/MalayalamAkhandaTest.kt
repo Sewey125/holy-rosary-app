@@ -73,7 +73,7 @@ class MalayalamAkhandaTest {
     @Test
     fun continuingSkipsTheOpeningPrayers() {
         val steps = RosarySequence.build(MysterySet.LUMINOUS, includeOpening = false)
-        assertEquals(72, steps.size)
+        assertEquals(80 - 7, steps.size) // no opening prayers
         assertTrue(steps.first().isAnnouncement)
         assertEquals("First Luminous Mystery", steps.first().prayerName)
         assertTrue(steps.none { it.decade == RosarySequence.OPENING })

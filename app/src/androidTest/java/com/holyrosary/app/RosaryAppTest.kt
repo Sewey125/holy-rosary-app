@@ -177,7 +177,7 @@ class RosaryAppTest {
         )
         ActivityScenario.launch<PrayerActivity>(intent).use { scenario ->
             onView(withId(R.id.prayerName)).check(matches(withText("First Glorious Mystery")))
-            nextTimes(72)
+            nextTimes(73) // every prayer, the last tap finishes
             onView(withText("Rosary complete")).inRoot(isDialog()).check(matches(isDisplayed()))
             onView(withText("No")).inRoot(isDialog()).perform(click())
             Thread.sleep(500)
