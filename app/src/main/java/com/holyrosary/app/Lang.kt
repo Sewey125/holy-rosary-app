@@ -89,7 +89,7 @@ object Ui {
         hailMarysSaid = { n, total -> "$n of $total Hail Marys" },
         decadeDoneBanner = { n, mystery -> "$n Hail Marys ✓  $mystery complete\nNow the Glory Be" },
         rosaryComplete = "Rosary complete",
-        prayedBlessing = { set -> "You have prayed $set. May God bless you." },
+        prayedBlessing = { set -> "You have prayed ${set.replaceFirstChar { it.lowercase() }}. May God bless you." },
         anotherDay = "Do you want to pray another day's mysteries?",
         yes = "Yes",
         no = "No",
