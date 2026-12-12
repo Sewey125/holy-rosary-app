@@ -2,6 +2,7 @@ package com.holyrosary.app
 
 import android.Manifest
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
@@ -32,12 +33,17 @@ import com.google.android.material.progressindicator.LinearProgressIndicator
 class PrayerActivity : AppCompatActivity(), VoiceListener.Callback {
 
     private lateinit var set: MysterySet
+    private lateinit var lang: Lang
+    private lateinit var ui: UiText
+    private var hailMarysPerDecade = RosarySequence.STANDARD
+    /** Sets already prayed in this sitting (so "another day's mysteries" offers the rest). */
+    private lateinit var prayedSets: ArrayList<String>
     private lateinit var steps: List<RosaryStep>
     private var index = 0
     private var completed = false
 
     private lateinit var matcher: PrayerMatcher
-    private lateinit var voice: VoiceListener
+    private lateinit var voice: PrayerListener
     /** The user turned listening on (kept while the app is paused). */
     private var voiceWanted = false
 
@@ -62,7 +68,7 @@ class PrayerActivity : AppCompatActivity(), VoiceListener.Callback {
             if (granted) {
                 startVoice()
             } else {
-                Toast.makeText(this, "Microphone permission is needed to count prayers by voice.", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, ui.micNeeded, Toast.LENGTH_LONG).show()
             }
         }
 
@@ -82,11 +88,19 @@ class PrayerActivity : AppCompatActivity(), VoiceListener.Callback {
         set = intent.getStringExtra(EXTRA_SET)
             ?.let { name -> MysterySet.values().firstOrNull { it.name == name } }
             ?: MysterySet.forToday()
-        steps = RosarySequence.build(set)
+        lang = Lang.values().firstOrNull { it.name == intent.getStringExtra(EXTRA_LANG) } ?: Lang.EN
+        ui = Ui.of(lang)
+        hailMarysPerDecade = intent.getIntExtra(EXTRA_PER_DECADE, RosarySequence.STANDARD)
+        prayedSets = intent.getStringArrayListExtra(EXTRA_PRAYED) ?: arrayListOf()
+        steps = RosarySequence.build(
+            set, lang, hailMarysPerDecade,
+            includeOpening = !intent.getBooleanExtra(EXTRA_SKIP_OPENING, false),
+        )
         index = (savedInstanceState?.getInt(KEY_INDEX) ?: 0).coerceIn(0, steps.lastIndex)
         voiceWanted = savedInstanceState?.getBoolean(KEY_VOICE) ?: false
         matcher = PrayerMatcher(steps)
-        voice = VoiceListener(this, this)
+        // English: Vosk, fully offline. Malayalam: the phone's speech recognition (Vosk has no Malayalam).
+        voice = if (lang == Lang.ML) AndroidSpeechListener(this, lang.speechTag, this) else VoiceListener(this, this)
 
         stageText = findViewById(R.id.stageText)
         mysteryTitle = findViewById(R.id.mysteryTitle)
@@ -102,6 +116,9 @@ class PrayerActivity : AppCompatActivity(), VoiceListener.Callback {
         micButton = findViewById(R.id.micButton)
         heardText = findViewById(R.id.heardText)
         alertBanner = findViewById(R.id.alertBanner)
+
+        findViewById<Button>(R.id.closeButton).text = ui.end
+        previousButton.text = ui.back
 
         addDots(findViewById(R.id.decadeRow), 5, 12, decadeDots)
         addDots(beadRow, 10, 20, beads)
@@ -172,22 +189,22 @@ class PrayerActivity : AppCompatActivity(), VoiceListener.Callback {
     private fun startVoice() {
         voiceWanted = true
         heardText.visibility = View.VISIBLE
-        if (!voice.isListening) heardText.text = "Getting voice recognition ready…"
+        if (!voice.isListening) heardText.text = ui.preparingVoice
         updateMicButton()
         voice.start()
     }
 
     private fun updateMicButton() {
-        micButton.text = getString(if (voiceWanted) R.string.stop_listening else R.string.listen)
+        micButton.text = if (voiceWanted) ui.stopListening else ui.listen
     }
 
     override fun onListening() {
-        heardText.text = "Listening… pray aloud"
+        heardText.text = ui.listening
     }
 
     override fun onHeard(text: String, isFinal: Boolean) {
         if (completed || text.isBlank()) return
-        heardText.text = "Heard: …" + text.split(" ").takeLast(8).joinToString(" ")
+        heardText.text = ui.heard + text.split(" ").takeLast(8).joinToString(" ")
         val prayersSaid = matcher.process(text, index, isFinal)
         repeat(prayersSaid) { if (!completed) advance() }
     }
@@ -208,7 +225,11 @@ class PrayerActivity : AppCompatActivity(), VoiceListener.Callback {
         }
         index++
         render()
-        if (finished.completesTen) onTenHailMarys(finished.decade)
+        when {
+            finished.completesDecade -> onDecadeHailMarysDone(finished)
+            // Akhanda Japamala: a short buzz at every 10 on the way to 50.
+            finished.hailMaryTotal > RosarySequence.STANDARD && finished.hailMaryNumber % 10 == 0 -> tick()
+        }
     }
 
     private fun render() {
@@ -217,17 +238,17 @@ class PrayerActivity : AppCompatActivity(), VoiceListener.Callback {
         val inDecade = d in 0..4
 
         stageText.text = when (d) {
-            RosarySequence.OPENING -> "OPENING PRAYERS"
-            RosarySequence.CLOSING -> "CLOSING PRAYERS"
-            else -> "DECADE ${d + 1} OF 5"
+            RosarySequence.OPENING -> ui.openingPrayers
+            RosarySequence.CLOSING -> ui.closingPrayers
+            else -> ui.decadeOf(d + 1)
         }
         if (inDecade) {
             val mystery = set.mysteries[d]
-            mysteryTitle.text = mystery.title
-            mysterySubtitle.text = "${MysterySet.ordinal(d)} ${set.singular} Mystery · Fruit: ${mystery.fruit}"
+            mysteryTitle.text = mystery.title(lang)
+            mysterySubtitle.text = "${set.mysteryLabel(d, lang)} · ${ui.fruit}: ${mystery.fruit(lang)}"
         } else {
-            mysteryTitle.text = set.displayName
-            mysterySubtitle.text = set.days
+            mysteryTitle.text = set.displayName(lang)
+            mysterySubtitle.text = set.days(lang)
         }
 
         prayerName.text = step.prayerName
@@ -240,35 +261,44 @@ class PrayerActivity : AppCompatActivity(), VoiceListener.Callback {
             styleDot(dot, filled = done, current = inDecade && i == d)
         }
 
-        // Hail Mary beads for the current section
-        val beadTotal = when {
+        // Hail Mary beads for the current section. With 50 per mystery the 10 beads
+        // show the current group of ten.
+        val hailMaryTotal = when {
             d == RosarySequence.OPENING -> 3
-            inDecade -> 10
+            inDecade -> hailMarysPerDecade
             else -> 0
         }
+        val beadTotal = minOf(hailMaryTotal, 10)
         val beadsSaid = steps.subList(0, index + 1).count { it.decade == d && it.hailMaryNumber > 0 }
+        val (filledBeads, currentBead) = when {
+            step.hailMaryNumber > 0 -> {
+                val inGroup = (step.hailMaryNumber - 1) % 10 + 1
+                inGroup to inGroup
+            }
+            beadsSaid >= hailMaryTotal -> beadTotal to 0 // all said (Glory Be, O My Jesus)
+            else -> 0 to 0
+        }
         beadRow.visibility = if (beadTotal > 0) View.VISIBLE else View.GONE
         beads.forEachIndexed { i, bead ->
             bead.visibility = if (i < beadTotal) View.VISIBLE else View.GONE
-            styleDot(bead, filled = i < beadsSaid, current = i + 1 == step.hailMaryNumber)
+            styleDot(bead, filled = i < filledBeads, current = i + 1 == currentBead)
         }
         counterText.text = when {
-            step.hailMaryNumber > 0 -> "Hail Mary ${step.hailMaryNumber} of ${step.hailMaryTotal}"
-            beadTotal > 0 -> "$beadsSaid of $beadTotal Hail Marys"
+            step.hailMaryNumber > 0 -> ui.hailMaryCount(step.hailMaryNumber, step.hailMaryTotal)
+            hailMaryTotal > 0 -> ui.hailMarysSaid(beadsSaid, hailMaryTotal)
             else -> ""
         }
         counterText.visibility = if (counterText.text.isEmpty()) View.GONE else View.VISIBLE
 
         overallProgress.setProgressCompat(index + 1, true)
         previousButton.isEnabled = index > 0
-        nextButton.text = if (index == steps.lastIndex) "Finish" else getString(R.string.next)
+        nextButton.text = if (index == steps.lastIndex) ui.finish else ui.next
     }
 
-    /** 10 Hail Marys done: buzz, chime and show a banner (no pop-up, so voice keeps going). */
-    private fun onTenHailMarys(decade: Int) {
+    /** All Hail Marys of a mystery done: buzz, chime and show a banner (no pop-up, so voice keeps going). */
+    private fun onDecadeHailMarysDone(step: RosaryStep) {
         alert()
-        alertBanner.text = "10 Hail Marys ✓  ${MysterySet.ordinal(decade)} ${set.singular} Mystery complete\n" +
-            "Now the Glory Be"
+        alertBanner.text = ui.decadeDoneBanner(step.hailMaryTotal, set.mysteryLabel(step.decade, lang))
         alertBanner.visibility = View.VISIBLE
         alertBanner.removeCallbacks(hideBanner)
         alertBanner.postDelayed(hideBanner, BANNER_MS)
@@ -280,11 +310,37 @@ class PrayerActivity : AppCompatActivity(), VoiceListener.Callback {
         voice.stop()
         updateMicButton()
         alert()
-        MaterialAlertDialogBuilder(this)
-            .setTitle("Rosary complete")
-            .setMessage("You have prayed ${set.displayName.replaceFirstChar { it.lowercase() }}. May God bless you.")
+        val prayed = prayedSets + set.name
+        val remaining = MysterySet.values().filter { it.name !in prayed }
+        val blessing = ui.prayedBlessing(set.displayName(lang))
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setTitle(ui.rosaryComplete)
             .setCancelable(false)
-            .setPositiveButton("Done") { _, _ -> finish() }
+        if (remaining.isEmpty()) {
+            dialog.setMessage(blessing).setPositiveButton(ui.done) { _, _ -> finish() }
+        } else {
+            dialog.setMessage("$blessing\n\n${ui.anotherDay}")
+                .setPositiveButton(ui.yes) { _, _ -> chooseNextSet(remaining, ArrayList(prayed)) }
+                .setNegativeButton(ui.no) { _, _ -> finish() }
+        }
+        dialog.show()
+    }
+
+    /** Offer the sets not yet prayed; the chosen one starts straight at its first mystery. */
+    private fun chooseNextSet(remaining: List<MysterySet>, prayed: ArrayList<String>) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(ui.chooseMysteries)
+            .setCancelable(false)
+            .setItems(remaining.map { it.displayName(lang) }.toTypedArray()) { _, which ->
+                startActivity(
+                    intent(
+                        this, remaining[which], lang, hailMarysPerDecade,
+                        skipOpening = true, prayed = prayed,
+                    )
+                )
+                finish()
+            }
+            .setNegativeButton(ui.cancel) { _, _ -> finish() }
             .show()
     }
 
@@ -294,34 +350,40 @@ class PrayerActivity : AppCompatActivity(), VoiceListener.Callback {
             return
         }
         MaterialAlertDialogBuilder(this)
-            .setTitle("End the Rosary?")
-            .setMessage("Your place will not be saved.")
-            .setPositiveButton("End") { _, _ -> finish() }
-            .setNegativeButton("Keep praying", null)
+            .setTitle(ui.endTitle)
+            .setMessage(ui.endMessage)
+            .setPositiveButton(ui.endConfirm) { _, _ -> finish() }
+            .setNegativeButton(ui.keepPraying, null)
             .show()
     }
 
+    /** A short single buzz (every 10 in Akhanda Japamala). */
+    private fun tick() = vibrate(longArrayOf(0, 120))
+
     /** Vibrate and play the notification sound. */
-    @Suppress("DEPRECATION")
     private fun alert() {
+        vibrate(longArrayOf(0, 300, 150, 300))
+        try {
+            val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+            RingtoneManager.getRingtone(applicationContext, uri)?.play()
+        } catch (e: Exception) {
+            // No sound available; the vibration and banner are enough.
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun vibrate(pattern: LongArray) {
         val vibrator: Vibrator? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             getSystemService(VibratorManager::class.java)?.defaultVibrator
         } else {
             getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
         }
-        val pattern = longArrayOf(0, 300, 150, 300)
         if (vibrator?.hasVibrator() == true) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 vibrator.vibrate(VibrationEffect.createWaveform(pattern, -1))
             } else {
                 vibrator.vibrate(pattern, -1)
             }
-        }
-        try {
-            val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-            RingtoneManager.getRingtone(applicationContext, uri)?.play()
-        } catch (e: Exception) {
-            // No sound available; the vibration and dialog are enough.
         }
     }
 
@@ -351,6 +413,25 @@ class PrayerActivity : AppCompatActivity(), VoiceListener.Callback {
 
     companion object {
         const val EXTRA_SET = "mystery_set"
+        const val EXTRA_LANG = "lang"
+        const val EXTRA_PER_DECADE = "hail_marys_per_decade"
+        const val EXTRA_SKIP_OPENING = "skip_opening"
+        const val EXTRA_PRAYED = "prayed_sets"
+
+        fun intent(
+            context: Context,
+            set: MysterySet,
+            lang: Lang,
+            hailMarysPerDecade: Int = RosarySequence.STANDARD,
+            skipOpening: Boolean = false,
+            prayed: ArrayList<String> = arrayListOf(),
+        ): Intent = Intent(context, PrayerActivity::class.java)
+            .putExtra(EXTRA_SET, set.name)
+            .putExtra(EXTRA_LANG, lang.name)
+            .putExtra(EXTRA_PER_DECADE, hailMarysPerDecade)
+            .putExtra(EXTRA_SKIP_OPENING, skipOpening)
+            .putStringArrayListExtra(EXTRA_PRAYED, prayed)
+
         private const val KEY_INDEX = "step_index"
         private const val KEY_VOICE = "voice_on"
         private const val BANNER_MS = 6000L

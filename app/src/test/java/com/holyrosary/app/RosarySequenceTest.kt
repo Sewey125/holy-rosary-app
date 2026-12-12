@@ -27,7 +27,7 @@ class RosarySequenceTest {
 
     @Test
     fun alertFiresOnTenthHailMaryOfEachDecade() {
-        val tens = steps.filter { it.completesTen }
+        val tens = steps.filter { it.completesDecade }
         assertEquals(listOf(0, 1, 2, 3, 4), tens.map { it.decade })
         assertTrue(tens.all { it.hailMaryNumber == 10 })
     }

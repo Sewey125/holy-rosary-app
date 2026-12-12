@@ -37,7 +37,7 @@ class VoiceReplayTest {
         // Every prayer of the decade counted exactly once, in order, landing on the next mystery.
         assertEquals("$name: steps passed", (firstAnnouncement + 1..secondAnnouncement).toList(), visited)
         // The 10th Hail Mary (which fires the alert) was reached.
-        val tenth = steps.indexOfFirst { it.decade == 0 && it.completesTen }
+        val tenth = steps.indexOfFirst { it.decade == 0 && it.completesDecade }
         assertTrue("$name: alert after 10", (tenth + 1) in visited)
     }
 

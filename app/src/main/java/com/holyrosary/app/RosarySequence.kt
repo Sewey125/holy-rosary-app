@@ -14,7 +14,8 @@ data class RosaryStep(
     val triggers: Set<String>,
     val hailMaryNumber: Int = 0,
     val hailMaryTotal: Int = 0,
-    val completesTen: Boolean = false,
+    /** The last Hail Mary of a mystery (10th, or 50th in Akhanda Japamala): fires the alert. */
+    val completesDecade: Boolean = false,
     val isAnnouncement: Boolean = false,
 )
 
@@ -22,61 +23,110 @@ object RosarySequence {
     const val OPENING = -1
     const val CLOSING = 5
 
-    // Words that only appear at the end of each prayer. "amen" is a backup for when the
-    // word before it is misheard (e.g. "death" heard as "day").
-    private val SIGN_OF_THE_CROSS = setOf("spirit", "amen")
-    private val CREED = setOf("everlasting", "amen")
-    private val OUR_FATHER = setOf("evil", "amen")
-    private val HAIL_MARY = setOf("death", "amen")
-    private val GLORY_BE = setOf("end", "amen")
-    private val FATIMA = setOf("mercy")
-    private val HAIL_HOLY_QUEEN = setOf("promises", "christ")
-    private val CLOSING_PRAYER = setOf("lord", "amen")
+    const val STANDARD = 10
+    const val AKHANDA = 50
 
-    fun build(set: MysterySet): List<RosaryStep> {
+    private val AMEN_ML = setOf("ആമ്മേൻ", "ആമേൻ")
+
+    /** Prayer texts and the words that end each prayer, per language. */
+    private class Texts(
+        val sign: String, val signEnd: Set<String>,
+        val creed: String, val creedEnd: Set<String>,
+        val ourFather: String, val ourFatherEnd: Set<String>,
+        val hailMary: String, val hailMaryEnd: Set<String>,
+        val gloryBe: String, val gloryBeEnd: Set<String>,
+        val fatima: String, val fatimaEnd: Set<String>,
+        val queen: String, val queenEnd: Set<String>,
+        val closing: String, val closingEnd: Set<String>,
+    )
+
+    // "amen" is a backup for when the word before it is misheard (e.g. "death" heard as "day").
+    private val EN = Texts(
+        Prayers.SIGN_OF_THE_CROSS, setOf("spirit", "amen"),
+        Prayers.APOSTLES_CREED, setOf("everlasting", "amen"),
+        Prayers.OUR_FATHER, setOf("evil", "amen"),
+        Prayers.HAIL_MARY, setOf("death", "amen"),
+        Prayers.GLORY_BE, setOf("end", "amen"),
+        Prayers.FATIMA_PRAYER, setOf("mercy"),
+        Prayers.HAIL_HOLY_QUEEN, setOf("promises", "christ"),
+        Prayers.CLOSING_PRAYER, setOf("lord", "amen"),
+    )
+
+    private val ML = Texts(
+        PrayersMl.SIGN_OF_THE_CROSS, setOf("നാമത്തിൽ") + AMEN_ML,
+        PrayersMl.APOSTLES_CREED, setOf("ജീവിതത്തിലും") + AMEN_ML,
+        PrayersMl.OUR_FATHER, setOf("രക്ഷിക്കണമേ") + AMEN_ML,
+        PrayersMl.HAIL_MARY, setOf("അപേക്ഷിക്കണമേ") + AMEN_ML,
+        PrayersMl.GLORY_BE, setOf("എന്നേക്കും") + AMEN_ML,
+        PrayersMl.FATIMA_PRAYER, setOf("നയിക്കണമേ"),
+        PrayersMl.HAIL_HOLY_QUEEN, setOf("വാഗ്ദാനങ്ങൾക്കു", "യോഗ്യരാകുവാൻ"),
+        PrayersMl.CLOSING_PRAYER, setOf("നൽകണമേ") + AMEN_ML,
+    )
+
+    /**
+     * @param hailMarysPerDecade 10, or 50 for Akhanda Japamala
+     * @param includeOpening false when continuing with another set of mysteries
+     */
+    fun build(
+        set: MysterySet,
+        lang: Lang = Lang.EN,
+        hailMarysPerDecade: Int = STANDARD,
+        includeOpening: Boolean = true,
+    ): List<RosaryStep> {
+        val t = if (lang == Lang.ML) ML else EN
+        val ui = Ui.of(lang)
         val steps = mutableListOf<RosaryStep>()
 
         // Opening prayers on the crucifix and first beads
-        steps += RosaryStep("Sign of the Cross", Prayers.SIGN_OF_THE_CROSS, OPENING, SIGN_OF_THE_CROSS)
-        steps += RosaryStep("Apostles' Creed", Prayers.APOSTLES_CREED, OPENING, CREED)
-        steps += RosaryStep("Our Father", Prayers.OUR_FATHER, OPENING, OUR_FATHER)
-        listOf("faith", "hope", "charity").forEachIndexed { i, virtue ->
-            steps += RosaryStep(
-                "Hail Mary",
-                "For an increase in $virtue\n\n${Prayers.HAIL_MARY}",
-                OPENING,
-                HAIL_MARY,
-                hailMaryNumber = i + 1,
-                hailMaryTotal = 3,
-            )
-        }
-        steps += RosaryStep("Glory Be", Prayers.GLORY_BE, OPENING, GLORY_BE)
-
-        // The five decades
-        set.mysteries.forEachIndexed { d, mystery ->
-            steps += RosaryStep(
-                "${MysterySet.ordinal(d)} ${set.singular} Mystery",
-                "${mystery.title}\n\n${mystery.reflection}\n\n" +
-                    "Fruit of the mystery: ${mystery.fruit}\n${mystery.scripture}",
-                d,
-                setOf("mystery", mystery.title.lowercase().split(" ").last()),
-                isAnnouncement = true,
-            )
-            steps += RosaryStep("Our Father", Prayers.OUR_FATHER, d, OUR_FATHER)
-            for (i in 1..10) {
+        if (includeOpening) {
+            steps += RosaryStep(ui.signOfTheCross, t.sign, OPENING, t.signEnd)
+            steps += RosaryStep(ui.creed, t.creed, OPENING, t.creedEnd)
+            steps += RosaryStep(ui.ourFather, t.ourFather, OPENING, t.ourFatherEnd)
+            ui.openingIntentions.forEachIndexed { i, intention ->
                 steps += RosaryStep(
-                    "Hail Mary", Prayers.HAIL_MARY, d, HAIL_MARY,
-                    hailMaryNumber = i, hailMaryTotal = 10, completesTen = i == 10,
+                    ui.hailMary,
+                    "$intention\n\n${t.hailMary}",
+                    OPENING,
+                    t.hailMaryEnd,
+                    hailMaryNumber = i + 1,
+                    hailMaryTotal = 3,
                 )
             }
-            steps += RosaryStep("Glory Be", Prayers.GLORY_BE, d, GLORY_BE)
-            steps += RosaryStep("O My Jesus", Prayers.FATIMA_PRAYER, d, FATIMA)
+            steps += RosaryStep(ui.gloryBe, t.gloryBe, OPENING, t.gloryBeEnd)
+        }
+
+        // The five mysteries
+        set.mysteries.forEachIndexed { d, mystery ->
+            val title = mystery.title(lang)
+            val body = if (lang == Lang.ML) {
+                "$title\n\n${ui.fruit}: ${mystery.fruit(lang)}\n${mystery.scripture}"
+            } else {
+                "$title\n\n${mystery.reflection}\n\nFruit of the mystery: ${mystery.fruit}\n${mystery.scripture}"
+            }
+            steps += RosaryStep(
+                set.mysteryLabel(d, lang),
+                body,
+                d,
+                setOf(ui.mysteryWord.lowercase(), PrayerMatcher.words(title).last()),
+                isAnnouncement = true,
+            )
+            steps += RosaryStep(ui.ourFather, t.ourFather, d, t.ourFatherEnd)
+            for (i in 1..hailMarysPerDecade) {
+                steps += RosaryStep(
+                    ui.hailMary, t.hailMary, d, t.hailMaryEnd,
+                    hailMaryNumber = i,
+                    hailMaryTotal = hailMarysPerDecade,
+                    completesDecade = i == hailMarysPerDecade,
+                )
+            }
+            steps += RosaryStep(ui.gloryBe, t.gloryBe, d, t.gloryBeEnd)
+            steps += RosaryStep(ui.fatima, t.fatima, d, t.fatimaEnd)
         }
 
         // Closing prayers
-        steps += RosaryStep("Hail, Holy Queen", Prayers.HAIL_HOLY_QUEEN, CLOSING, HAIL_HOLY_QUEEN)
-        steps += RosaryStep("Closing Prayer", Prayers.CLOSING_PRAYER, CLOSING, CLOSING_PRAYER)
-        steps += RosaryStep("Sign of the Cross", Prayers.SIGN_OF_THE_CROSS, CLOSING, SIGN_OF_THE_CROSS)
+        steps += RosaryStep(ui.hailHolyQueen, t.queen, CLOSING, t.queenEnd)
+        steps += RosaryStep(ui.closingPrayer, t.closing, CLOSING, t.closingEnd)
+        steps += RosaryStep(ui.signOfTheCross, t.sign, CLOSING, t.signEnd)
 
         return steps
     }

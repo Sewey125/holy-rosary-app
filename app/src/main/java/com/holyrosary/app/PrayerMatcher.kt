@@ -1,5 +1,7 @@
 package com.holyrosary.app
 
+import java.text.Normalizer
+
 /**
  * Turns what the speech recognizer hears into "prayers said".
  *
@@ -17,7 +19,8 @@ package com.holyrosary.app
 class PrayerMatcher(private val steps: List<RosaryStep>) {
 
     /** Every word of each prayer, to know when a word can only belong to the next one. */
-    private val stepWords: List<Set<String>> = steps.map { words(it.text).toSet() }
+    private val stepWords: List<Set<String>> = steps.map { step -> words(step.text).map(::key).toSet() }
+    private val stepTriggers: List<Set<String>> = steps.map { step -> step.triggers.map(::key).toSet() }
 
     /** Step index the current utterance started on, or -1 between utterances. */
     private var utteranceStart = -1
@@ -50,20 +53,20 @@ class PrayerMatcher(private val steps: List<RosaryStep>) {
     private fun walk(start: Int, heard: List<String>): Int {
         var index = start
         var guard = carryGuard
-        for (word in heard) {
+        for (word in heard.map(::key)) {
             if (index > steps.lastIndex) break
             if (word in guard) continue
-            val step = steps[index]
-            val next = steps.getOrNull(index + 1)
+            val triggers = stepTriggers[index]
+            val nextTriggers = stepTriggers.getOrNull(index + 1)
             guard = when {
-                word in step.triggers -> {
+                word in triggers -> {
                     index += 1
-                    step.triggers
+                    triggers
                 }
                 // The current prayer's ending was missed (or the mystery wasn't announced).
-                next != null && word in next.triggers && word !in stepWords[index] -> {
+                nextTriggers != null && word in nextTriggers && word !in stepWords[index] -> {
                     index += 2
-                    next.triggers
+                    nextTriggers
                 }
                 else -> emptySet()
             }
@@ -80,11 +83,38 @@ class PrayerMatcher(private val steps: List<RosaryStep>) {
     }
 
     companion object {
-        fun words(text: String): List<String> =
-            text.lowercase()
-                .replace(Regex("[^a-z']+"), " ")
+        /** Splits text into lowercase words; works for English and Malayalam. */
+        fun words(text: String): List<String> {
+            var t = Normalizer.normalize(text, Normalizer.Form.NFC).lowercase()
+            // Old-style Malayalam chillu letters (consonant + virama + ZWJ) -> atomic chillu.
+            CHILLU.forEach { (old, atomic) -> t = t.replace(old, atomic) }
+            t = t.replace("\u200C", "").replace("\u200D", "")
+            return t.replace(Regex("[^\\p{L}\\p{M}']+"), " ")
                 .split(" ")
                 .map { it.trim('\'') }
                 .filter { it.isNotEmpty() }
+        }
+
+        /**
+         * Spelling-tolerant form used for matching: drops vowel signs and virama and
+         * collapses doubled letters, so "ആമ്മേൻ" and "ആമേൻ", or "അപേക്ഷിക്കണമേ" and
+         * "അപേക്ഷിക്കണമെ", match. English words only lose doubled letters.
+         */
+        fun key(word: String): String {
+            val stripped = word.filter { Character.getType(it) != Character.NON_SPACING_MARK.toInt() &&
+                Character.getType(it) != Character.COMBINING_SPACING_MARK.toInt() }
+            val sb = StringBuilder()
+            for (c in stripped) if (sb.isEmpty() || sb.last() != c) sb.append(c)
+            return sb.toString()
+        }
+
+        private val CHILLU = listOf(
+            "\u0D23\u0D4D\u200D" to "\u0D7A", // ണ്‍ -> ൺ
+            "\u0D28\u0D4D\u200D" to "\u0D7B", // ന്‍ -> ൻ
+            "\u0D30\u0D4D\u200D" to "\u0D7C", // ര്‍ -> ർ
+            "\u0D32\u0D4D\u200D" to "\u0D7D", // ല്‍ -> ൽ
+            "\u0D33\u0D4D\u200D" to "\u0D7E", // ള്‍ -> ൾ
+            "\u0D15\u0D4D\u200D" to "\u0D7F", // ക്‍ -> ൿ
+        )
     }
 }

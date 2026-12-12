@@ -15,7 +15,7 @@ import java.io.IOException
  * Listens through the microphone with Vosk (fully offline) and reports what it hears.
  * All callbacks arrive on the main thread.
  */
-class VoiceListener(context: Context, private val callback: Callback) : RecognitionListener {
+class VoiceListener(context: Context, private val callback: Callback) : PrayerListener, RecognitionListener {
 
     interface Callback {
         fun onListening()
@@ -28,9 +28,9 @@ class VoiceListener(context: Context, private val callback: Callback) : Recognit
     private var service: SpeechService? = null
     private var wanted = false
 
-    val isListening: Boolean get() = service != null
+    override val isListening: Boolean get() = service != null
 
-    fun start() {
+    override fun start() {
         if (wanted) return
         wanted = true
         ModelHolder.load(appContext,
@@ -53,7 +53,7 @@ class VoiceListener(context: Context, private val callback: Callback) : Recognit
         )
     }
 
-    fun stop() {
+    override fun stop() {
         wanted = false
         service?.let {
             it.stop()

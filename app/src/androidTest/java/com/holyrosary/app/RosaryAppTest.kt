@@ -19,6 +19,7 @@ import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.rule.GrantPermissionRule
 import org.hamcrest.Matchers.containsString
 import org.hamcrest.Matchers.not
+import org.junit.Before
 import org.junit.Rule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
@@ -31,6 +32,9 @@ class RosaryAppTest {
     // Grant the microphone up front so the Listen test doesn't stop at a permission dialog.
     @get:Rule
     val mic: GrantPermissionRule = GrantPermissionRule.grant(android.Manifest.permission.RECORD_AUDIO)
+
+    @Before
+    fun englishStandardRosary() = Settings.clear(ApplicationProvider.getApplicationContext())
 
     private fun next() = onView(withId(R.id.nextButton)).perform(click())
 
@@ -144,11 +148,86 @@ class RosaryAppTest {
             next()
 
             onView(withText("Rosary complete")).inRoot(isDialog()).check(matches(isDisplayed()))
-            Screenshots.take("11_rosary_complete")
-            onView(withText("Done")).inRoot(isDialog()).perform(click())
+            onView(withText(containsString("another day's mysteries"))).inRoot(isDialog())
+                .check(matches(isDisplayed()))
+            Screenshots.take("11_rosary_complete_another_day")
+            onView(withText("Yes")).inRoot(isDialog()).perform(click())
+
+            // Only the sets not prayed yet are offered
+            onView(withText(MysterySet.SORROWFUL.displayName)).inRoot(isDialog()).check(matches(isDisplayed()))
+            onView(withText(MysterySet.GLORIOUS.displayName)).inRoot(isDialog()).check(matches(isDisplayed()))
+            Screenshots.take("12_choose_next_mysteries")
+            onView(withText(MysterySet.LUMINOUS.displayName)).inRoot(isDialog()).perform(click())
+
+            // The new set starts straight at its first mystery (no opening prayers again)
+            onView(withId(R.id.stageText)).check(matches(withText("DECADE 1 OF 5")))
+            onView(withId(R.id.mysteryTitle)).check(matches(withText(MysterySet.LUMINOUS.mysteries[0].title)))
+            onView(withId(R.id.prayerName)).check(matches(withText("First Luminous Mystery")))
+            Screenshots.take("13_luminous_continues")
 
             Thread.sleep(500)
             assertEquals(Lifecycle.State.DESTROYED, scenario.state)
+        }
+    }
+
+    @Test
+    fun answeringNoAtTheEndClosesTheRosary() {
+        val intent = PrayerActivity.intent(
+            ApplicationProvider.getApplicationContext(), MysterySet.GLORIOUS, Lang.EN, skipOpening = true,
+        )
+        ActivityScenario.launch<PrayerActivity>(intent).use { scenario ->
+            onView(withId(R.id.prayerName)).check(matches(withText("First Glorious Mystery")))
+            nextTimes(72)
+            onView(withText("Rosary complete")).inRoot(isDialog()).check(matches(isDisplayed()))
+            onView(withText("No")).inRoot(isDialog()).perform(click())
+            Thread.sleep(500)
+            assertEquals(Lifecycle.State.DESTROYED, scenario.state)
+        }
+    }
+
+    @Test
+    fun akhandaJapamalaCountsFiftyAndAlerts() {
+        val intent = PrayerActivity.intent(
+            ApplicationProvider.getApplicationContext(), MysterySet.SORROWFUL, Lang.EN,
+            hailMarysPerDecade = RosarySequence.AKHANDA, skipOpening = true,
+        )
+        ActivityScenario.launch<PrayerActivity>(intent).use {
+            nextTimes(2) // announcement, Our Father
+            for (i in 1..50) {
+                onView(withId(R.id.counterText)).check(matches(withText("Hail Mary $i of 50")))
+                if (i == 23) Screenshots.take("14_akhanda_23_of_50")
+                if (i < 50) onView(withId(R.id.alertBanner)).check(matches(not(isDisplayed())))
+                next()
+            }
+            onView(withId(R.id.alertBanner))
+                .check(matches(isDisplayed()))
+                .check(matches(withText(containsString("50 Hail Marys"))))
+                .check(matches(withText(containsString("First Sorrowful Mystery complete"))))
+            onView(withId(R.id.prayerName)).check(matches(withText("Glory Be")))
+            onView(withId(R.id.counterText)).check(matches(withText("50 of 50 Hail Marys")))
+            Screenshots.take("15_akhanda_fifty_alert")
+        }
+    }
+
+    @Test
+    fun malayalamCanBeChosenOnTheHomeScreen() {
+        val today = MysterySet.forToday()
+        ActivityScenario.launch(MainActivity::class.java).use {
+            onView(withId(R.id.langMalayalam)).perform(click())
+            onView(withId(R.id.setLabel)).check(matches(withText("ഇന്നത്തെ രഹസ്യങ്ങൾ")))
+            onView(withId(R.id.setName)).check(matches(withText(today.displayName(Lang.ML))))
+            onView(withId(R.id.startButton)).check(matches(withText("ജപമാല ആരംഭിക്കുക")))
+            Screenshots.take("16_home_malayalam")
+            onView(withId(R.id.akhandaSwitch)).perform(click())
+            Screenshots.take("17_home_akhanda_on")
+            onView(withId(R.id.startButton)).perform(scrollTo(), click())
+
+            onView(withId(R.id.stageText)).check(matches(withText("ആരംഭ പ്രാർത്ഥനകൾ")))
+            onView(withId(R.id.prayerName)).check(matches(withText("കുരിശുവര")))
+            Screenshots.take("18_prayer_malayalam")
+            nextTimes(9) // 7 opening prayers, announcement, Our Father
+            onView(withId(R.id.counterText)).check(matches(withText("നന്മ നിറഞ്ഞ മറിയമേ 1 / 50")))
+            Screenshots.take("19_malayalam_akhanda_hail_mary")
         }
     }
 
@@ -160,7 +239,7 @@ class RosaryAppTest {
             nextTimes(2)
             onView(withId(R.id.closeButton)).perform(click())
             onView(withText("End the Rosary?")).inRoot(isDialog()).check(matches(isDisplayed()))
-            Screenshots.take("12_end_confirmation")
+            Screenshots.take("20_end_confirmation")
             onView(withText("Keep praying")).inRoot(isDialog()).perform(click())
             onView(withId(R.id.prayerName)).check(matches(withText("Our Father")))
         }
@@ -175,7 +254,7 @@ class RosaryAppTest {
             onView(withId(R.id.micButton)).check(matches(withText("Stop")))
             onView(withId(R.id.heardText)).check(matches(isDisplayed()))
             Thread.sleep(8000) // first run unpacks the speech model
-            Screenshots.take("13_listening") // shows "Listening…" or the voice error
+            Screenshots.take("21_listening") // shows "Listening…" or the voice error
             // The CI emulator may have no microphone, in which case listening already stopped.
             var stillOn = false
             scenario.onActivity { a ->
