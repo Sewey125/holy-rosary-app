@@ -8,9 +8,16 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <!-- Lets the app find the phone's speech recognition service (used for Malayalam) -->
+    <!-- Daily Mass readings are downloaded from Evangelizo -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <queries>
         <intent>
             <action android:name="android.speech.RecognitionService" />
+        </intent>
+        <!-- Text-to-speech, to read the readings aloud -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>
     </queries>
 
@@ -37,6 +44,16 @@
             android:name=".PrayerActivity"
             android:exported="false"
             android:parentActivityName=".MainActivity" />
+        <activity
+            android:name=".ReadingsActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
+            android:name=".PrayerTextActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+
     </application>
 
 </manifest>

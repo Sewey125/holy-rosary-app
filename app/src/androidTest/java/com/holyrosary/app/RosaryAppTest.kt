@@ -1,10 +1,12 @@
 package com.holyrosary.app
 
 import android.content.Intent
+import android.view.View
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.Espresso.pressBack
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.scrollTo
 import androidx.test.espresso.assertion.ViewAssertions.matches
@@ -14,6 +16,7 @@ import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.isEnabled
 import androidx.test.espresso.matcher.ViewMatchers.isNotEnabled
 import androidx.test.espresso.matcher.ViewMatchers.withEffectiveVisibility
+import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.rule.GrantPermissionRule
@@ -40,10 +43,58 @@ class RosaryAppTest {
 
     private fun nextTimes(n: Int) = repeat(n) { next() }
 
+    private fun openTab(id: Int) = onView(withId(id)).perform(click())
+
+    @Test
+    fun todayShowsFeastReadingsPrayersAndRosary() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val feast = LiturgicalCalendar.dayFor(context, java.util.Date())
+        val todaysSet = MysterySet.forToday()
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            onView(withId(R.id.todayTitle)).check(matches(withText("Today")))
+            if (feast != null) onView(withId(R.id.feastName)).check(matches(withText(containsString(feast.name))))
+            onView(withId(R.id.readingsCard)).check(matches(isDisplayed()))
+            onView(withText("Angelus")).check(matches(isDisplayed()))
+            onView(withContentDescription(todaysSet.displayName)).perform(scrollTo()).check(matches(isDisplayed()))
+
+            // Give the readings up to 20 s to download (the emulator may be offline).
+            var loaded = false
+            repeat(40) {
+                if (!loaded) {
+                    scenario.onActivity { a -> loaded = a.findViewById<View>(R.id.readingsStatus).visibility != View.VISIBLE }
+                    if (!loaded) Thread.sleep(500)
+                }
+            }
+            onView(withId(R.id.todayScroll)).perform(androidx.test.espresso.action.ViewActions.swipeDown())
+            Screenshots.take("00_today")
+
+            onView(withText("Angelus")).perform(click())
+            onView(withId(R.id.prayerTitle)).check(matches(withText("Angelus")))
+            Screenshots.take("00c_angelus")
+            pressBack()
+
+            onView(withId(R.id.readingsCard)).perform(click())
+            onView(withId(R.id.dateText)).check(matches(isDisplayed()))
+            Thread.sleep(if (loaded) 1500 else 8000)
+            Screenshots.take("00b_readings")
+        }
+    }
+
+    @Test
+    fun prayersTabListsThePrayerBook() {
+        ActivityScenario.launch(MainActivity::class.java).use {
+            openTab(R.id.nav_prayers)
+            onView(withId(R.id.prayersTitle)).check(matches(withText("Prayers")))
+            onView(withText("Memorare")).perform(scrollTo()).check(matches(isDisplayed()))
+            Screenshots.take("00d_prayers_tab")
+        }
+    }
+
     @Test
     fun homeShowsTodaysMysteries() {
         val today = MysterySet.forToday()
         ActivityScenario.launch(MainActivity::class.java).use {
+            openTab(R.id.nav_rosary)
             onView(withId(R.id.setLabel)).check(matches(withText("TODAY'S MYSTERIES")))
             onView(withId(R.id.setName)).check(matches(withText(today.displayName)))
             today.mysteries.forEach { mystery ->
@@ -58,6 +109,7 @@ class RosaryAppTest {
     fun canPickDifferentMysteries() {
         val other = MysterySet.values().first { it != MysterySet.forToday() }
         ActivityScenario.launch(MainActivity::class.java).use {
+            openTab(R.id.nav_rosary)
             onView(withId(R.id.changeSetButton)).perform(scrollTo(), click())
             Screenshots.take("02_choose_mysteries_dialog")
             onView(withText(other.displayName)).inRoot(isDialog()).perform(click())
@@ -72,6 +124,7 @@ class RosaryAppTest {
     @Test
     fun beginButtonOpensPrayerScreen() {
         ActivityScenario.launch(MainActivity::class.java).use {
+            openTab(R.id.nav_rosary)
             onView(withId(R.id.startButton)).perform(scrollTo(), click())
             onView(withId(R.id.stageText)).check(matches(withText("OPENING PRAYERS")))
             onView(withId(R.id.prayerName)).check(matches(withText("Sign of the Cross")))
@@ -215,7 +268,13 @@ class RosaryAppTest {
     fun malayalamCanBeChosenOnTheHomeScreen() {
         val today = MysterySet.forToday()
         ActivityScenario.launch(MainActivity::class.java).use {
+            openTab(R.id.nav_settings)
             onView(withId(R.id.langMalayalam)).perform(click())
+            Screenshots.take("16a_settings_malayalam")
+            openTab(R.id.nav_today)
+            onView(withId(R.id.todayTitle)).check(matches(withText("ഇന്ന്")))
+            Screenshots.take("16b_today_malayalam")
+            openTab(R.id.nav_rosary)
             onView(withId(R.id.setLabel)).check(matches(withText("ഇന്നത്തെ രഹസ്യങ്ങൾ")))
             onView(withId(R.id.setName)).check(matches(withText(today.displayName(Lang.ML))))
             onView(withId(R.id.startButton)).check(matches(withText("ജപമാല ആരംഭിക്കുക")))

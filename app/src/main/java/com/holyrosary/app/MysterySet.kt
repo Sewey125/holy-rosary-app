@@ -109,7 +109,16 @@ enum class MysterySet(
         ),
     );
 
-    /** Picture for the mystery at [index] (drawn by tools/mystery_art.py). */
+    /** The painting on this set's card on the Today screen. */
+    val cover: Int
+        get() = when (this) {
+            JOYFUL -> R.drawable.mystery_annunciation
+            SORROWFUL -> R.drawable.mystery_crucifixion
+            GLORIOUS -> R.drawable.mystery_resurrection
+            LUMINOUS -> R.drawable.mystery_eucharist
+        }
+
+    /** Painting for the mystery at [index] (see PAINTING_CREDITS.md). */
     fun picture(index: Int): Int = PICTURES.getValue(this)[index]
 
     fun displayName(lang: Lang) = if (lang == Lang.ML) displayNameMl else displayName
