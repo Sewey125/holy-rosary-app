@@ -218,7 +218,7 @@ object Ui {
         dailyRosary = "ഇന്നത്തെ ജപമാല",
         tabToday = "ഇന്ന്",
         tabRosary = "ജപമാല",
-        tabPrayers = "പ്രാർത്ഥനകൾ",
+        tabPrayers = "പ്രാർത്ഥന",
         tabSettings = "ക്രമീകരണം",
         loadingReadings = "ഇന്നത്തെ വായനകൾ ലഭ്യമാക്കുന്നു…",
         readingsOffline = "വായനകൾ ലഭിക്കാൻ ഇന്റർനെറ്റ് ആവശ്യമാണ്",
