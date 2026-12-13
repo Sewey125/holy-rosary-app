@@ -17,7 +17,11 @@ data class RosaryStep(
     /** The last Hail Mary of a mystery (10th, or 50th in Akhanda Japamala): fires the alert. */
     val completesDecade: Boolean = false,
     val isAnnouncement: Boolean = false,
+    val kind: PrayerKind = PrayerKind.OTHER,
 )
+
+/** Which prayer a step is, independent of language (used to place it on the rosary). */
+enum class PrayerKind { SIGN, CREED, OUR_FATHER, HAIL_MARY, GLORY_BE, FATIMA, ANNOUNCEMENT, HAIL_HOLY_QUEEN, CLOSING_PRAYER, OTHER }
 
 object RosarySequence {
     const val OPENING = -1
@@ -79,9 +83,9 @@ object RosarySequence {
 
         // Opening prayers on the crucifix and first beads
         if (includeOpening) {
-            steps += RosaryStep(ui.signOfTheCross, t.sign, OPENING, t.signEnd)
-            steps += RosaryStep(ui.creed, t.creed, OPENING, t.creedEnd)
-            steps += RosaryStep(ui.ourFather, t.ourFather, OPENING, t.ourFatherEnd)
+            steps += RosaryStep(ui.signOfTheCross, t.sign, OPENING, t.signEnd, kind = PrayerKind.SIGN)
+            steps += RosaryStep(ui.creed, t.creed, OPENING, t.creedEnd, kind = PrayerKind.CREED)
+            steps += RosaryStep(ui.ourFather, t.ourFather, OPENING, t.ourFatherEnd, kind = PrayerKind.OUR_FATHER)
             ui.openingIntentions.forEachIndexed { i, intention ->
                 steps += RosaryStep(
                     ui.hailMary,
@@ -90,9 +94,10 @@ object RosarySequence {
                     t.hailMaryEnd,
                     hailMaryNumber = i + 1,
                     hailMaryTotal = 3,
+                    kind = PrayerKind.HAIL_MARY,
                 )
             }
-            steps += RosaryStep(ui.gloryBe, t.gloryBe, OPENING, t.gloryBeEnd)
+            steps += RosaryStep(ui.gloryBe, t.gloryBe, OPENING, t.gloryBeEnd, kind = PrayerKind.GLORY_BE)
         }
 
         // The five mysteries
@@ -109,24 +114,26 @@ object RosarySequence {
                 d,
                 setOf(ui.mysteryWord.lowercase(), PrayerMatcher.words(title).last()),
                 isAnnouncement = true,
+                kind = PrayerKind.ANNOUNCEMENT,
             )
-            steps += RosaryStep(ui.ourFather, t.ourFather, d, t.ourFatherEnd)
+            steps += RosaryStep(ui.ourFather, t.ourFather, d, t.ourFatherEnd, kind = PrayerKind.OUR_FATHER)
             for (i in 1..hailMarysPerDecade) {
                 steps += RosaryStep(
                     ui.hailMary, t.hailMary, d, t.hailMaryEnd,
                     hailMaryNumber = i,
                     hailMaryTotal = hailMarysPerDecade,
                     completesDecade = i == hailMarysPerDecade,
+                    kind = PrayerKind.HAIL_MARY,
                 )
             }
-            steps += RosaryStep(ui.gloryBe, t.gloryBe, d, t.gloryBeEnd)
-            steps += RosaryStep(ui.fatima, t.fatima, d, t.fatimaEnd)
+            steps += RosaryStep(ui.gloryBe, t.gloryBe, d, t.gloryBeEnd, kind = PrayerKind.GLORY_BE)
+            steps += RosaryStep(ui.fatima, t.fatima, d, t.fatimaEnd, kind = PrayerKind.FATIMA)
         }
 
         // Closing prayers
-        steps += RosaryStep(ui.hailHolyQueen, t.queen, CLOSING, t.queenEnd)
-        steps += RosaryStep(ui.closingPrayer, t.closing, CLOSING, t.closingEnd)
-        steps += RosaryStep(ui.signOfTheCross, t.sign, CLOSING, t.signEnd)
+        steps += RosaryStep(ui.hailHolyQueen, t.queen, CLOSING, t.queenEnd, kind = PrayerKind.HAIL_HOLY_QUEEN)
+        steps += RosaryStep(ui.closingPrayer, t.closing, CLOSING, t.closingEnd, kind = PrayerKind.CLOSING_PRAYER)
+        steps += RosaryStep(ui.signOfTheCross, t.sign, CLOSING, t.signEnd, kind = PrayerKind.SIGN)
 
         return steps
     }

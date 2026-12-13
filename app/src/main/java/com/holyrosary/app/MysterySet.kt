@@ -109,6 +109,9 @@ enum class MysterySet(
         ),
     );
 
+    /** Picture for the mystery at [index] (drawn by tools/mystery_art.py). */
+    fun picture(index: Int): Int = PICTURES.getValue(this)[index]
+
     fun displayName(lang: Lang) = if (lang == Lang.ML) displayNameMl else displayName
     fun singular(lang: Lang) = if (lang == Lang.ML) singularMl else singular
     fun days(lang: Lang) = if (lang == Lang.ML) daysMl else days
@@ -118,6 +121,27 @@ enum class MysterySet(
         "${ordinal(index, lang)} ${singular(lang)} ${Ui.of(lang).mysteryWord}"
 
     companion object {
+        private val PICTURES by lazy {
+            mapOf(
+                JOYFUL to listOf(
+                    R.drawable.mystery_annunciation, R.drawable.mystery_visitation, R.drawable.mystery_nativity,
+                    R.drawable.mystery_presentation, R.drawable.mystery_finding,
+                ),
+                SORROWFUL to listOf(
+                    R.drawable.mystery_agony, R.drawable.mystery_scourging, R.drawable.mystery_crowning,
+                    R.drawable.mystery_carrying, R.drawable.mystery_crucifixion,
+                ),
+                GLORIOUS to listOf(
+                    R.drawable.mystery_resurrection, R.drawable.mystery_ascension, R.drawable.mystery_pentecost,
+                    R.drawable.mystery_assumption, R.drawable.mystery_coronation,
+                ),
+                LUMINOUS to listOf(
+                    R.drawable.mystery_baptism, R.drawable.mystery_cana, R.drawable.mystery_proclamation,
+                    R.drawable.mystery_transfiguration, R.drawable.mystery_eucharist,
+                ),
+            )
+        }
+
         fun forToday(): MysterySet = forDay(Calendar.getInstance().get(Calendar.DAY_OF_WEEK))
 
         fun forDay(dayOfWeek: Int): MysterySet = when (dayOfWeek) {

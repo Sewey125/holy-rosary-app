@@ -4,8 +4,6 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.Color
-import android.graphics.drawable.GradientDrawable
 import android.media.RingtoneManager
 import android.os.Build
 import android.os.Bundle
@@ -15,7 +13,7 @@ import android.os.VibratorManager
 import android.view.View
 import android.view.WindowManager
 import android.widget.Button
-import android.widget.LinearLayout
+import android.widget.ImageView
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
@@ -24,7 +22,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.progressindicator.LinearProgressIndicator
 
 /**
  * Walks through the Rosary one prayer at a time, counting beads and decades.
@@ -54,8 +51,9 @@ class PrayerActivity : AppCompatActivity(), VoiceListener.Callback {
     private lateinit var prayerText: TextView
     private lateinit var prayerScroll: ScrollView
     private lateinit var counterText: TextView
-    private lateinit var beadRow: LinearLayout
-    private lateinit var overallProgress: LinearProgressIndicator
+    private lateinit var mysteryImage: ImageView
+    private lateinit var rosaryView: RosaryView
+    private lateinit var loopLabel: TextView
     private lateinit var previousButton: Button
     private lateinit var nextButton: Button
     private lateinit var micButton: Button
@@ -72,12 +70,6 @@ class PrayerActivity : AppCompatActivity(), VoiceListener.Callback {
             }
         }
 
-    private val decadeDots = mutableListOf<View>()
-    private val beads = mutableListOf<View>()
-
-    private val gold by lazy { ContextCompat.getColor(this, R.color.rosary_gold) }
-    private val blue by lazy { ContextCompat.getColor(this, R.color.rosary_blue) }
-    private val empty by lazy { ContextCompat.getColor(this, R.color.bead_empty) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -109,8 +101,9 @@ class PrayerActivity : AppCompatActivity(), VoiceListener.Callback {
         prayerText = findViewById(R.id.prayerText)
         prayerScroll = findViewById(R.id.prayerScroll)
         counterText = findViewById(R.id.counterText)
-        beadRow = findViewById(R.id.beadRow)
-        overallProgress = findViewById(R.id.overallProgress)
+        mysteryImage = findViewById(R.id.mysteryImage)
+        rosaryView = findViewById(R.id.rosaryView)
+        loopLabel = findViewById(R.id.loopLabel)
         previousButton = findViewById(R.id.previousButton)
         nextButton = findViewById(R.id.nextButton)
         micButton = findViewById(R.id.micButton)
@@ -120,9 +113,6 @@ class PrayerActivity : AppCompatActivity(), VoiceListener.Callback {
         findViewById<Button>(R.id.closeButton).text = ui.end
         previousButton.text = ui.back
 
-        addDots(findViewById(R.id.decadeRow), 5, 12, decadeDots)
-        addDots(beadRow, 10, 20, beads)
-        overallProgress.max = steps.size
 
         nextButton.setOnClickListener {
             matcher.skipHeard()
@@ -242,6 +232,8 @@ class PrayerActivity : AppCompatActivity(), VoiceListener.Callback {
             RosarySequence.CLOSING -> ui.closingPrayers
             else -> ui.decadeOf(d + 1)
         }
+        // Opening prayers show the first mystery's picture, closing prayers the last one's.
+        mysteryImage.setImageResource(set.picture(d.coerceIn(0, 4)))
         if (inDecade) {
             val mystery = set.mysteries[d]
             mysteryTitle.text = mystery.title(lang)
@@ -255,34 +247,15 @@ class PrayerActivity : AppCompatActivity(), VoiceListener.Callback {
         prayerText.text = step.text
         prayerScroll.scrollTo(0, 0)
 
-        // Decade dots: done = gold, current = blue ring, upcoming = grey ring
-        decadeDots.forEachIndexed { i, dot ->
-            val done = d == RosarySequence.CLOSING || (inDecade && i < d)
-            styleDot(dot, filled = done, current = inDecade && i == d)
-        }
+        loopLabel.text = step.prayerName
+        rosaryView.show(step)
 
-        // Hail Mary beads for the current section. With 50 per mystery the 10 beads
-        // show the current group of ten.
         val hailMaryTotal = when {
             d == RosarySequence.OPENING -> 3
             inDecade -> hailMarysPerDecade
             else -> 0
         }
-        val beadTotal = minOf(hailMaryTotal, 10)
         val beadsSaid = steps.subList(0, index + 1).count { it.decade == d && it.hailMaryNumber > 0 }
-        val (filledBeads, currentBead) = when {
-            step.hailMaryNumber > 0 -> {
-                val inGroup = (step.hailMaryNumber - 1) % 10 + 1
-                inGroup to inGroup
-            }
-            beadsSaid >= hailMaryTotal -> beadTotal to 0 // all said (Glory Be, O My Jesus)
-            else -> 0 to 0
-        }
-        beadRow.visibility = if (beadTotal > 0) View.VISIBLE else View.GONE
-        beads.forEachIndexed { i, bead ->
-            bead.visibility = if (i < beadTotal) View.VISIBLE else View.GONE
-            styleDot(bead, filled = i < filledBeads, current = i + 1 == currentBead)
-        }
         counterText.text = when {
             step.hailMaryNumber > 0 -> ui.hailMaryCount(step.hailMaryNumber, step.hailMaryTotal)
             hailMaryTotal > 0 -> ui.hailMarysSaid(beadsSaid, hailMaryTotal)
@@ -290,7 +263,7 @@ class PrayerActivity : AppCompatActivity(), VoiceListener.Callback {
         }
         counterText.visibility = if (counterText.text.isEmpty()) View.GONE else View.VISIBLE
 
-        overallProgress.setProgressCompat(index + 1, true)
+        rosaryView.contentDescription = counterText.text.ifEmpty { step.prayerName }
         previousButton.isEnabled = index > 0
         nextButton.text = if (index == steps.lastIndex) ui.finish else ui.next
     }
@@ -386,30 +359,6 @@ class PrayerActivity : AppCompatActivity(), VoiceListener.Callback {
             }
         }
     }
-
-    private fun addDots(row: LinearLayout, count: Int, sizeDp: Int, into: MutableList<View>) {
-        val size = dp(sizeDp)
-        val margin = dp(if (sizeDp > 14) 4 else 6)
-        repeat(count) {
-            val dot = View(this)
-            dot.layoutParams = LinearLayout.LayoutParams(size, size).apply {
-                marginStart = margin
-                marginEnd = margin
-            }
-            row.addView(dot)
-            into += dot
-        }
-    }
-
-    private fun styleDot(dot: View, filled: Boolean, current: Boolean) {
-        dot.background = GradientDrawable().apply {
-            shape = GradientDrawable.OVAL
-            setColor(if (filled) gold else Color.TRANSPARENT)
-            setStroke(dp(2), if (current) blue else if (filled) gold else empty)
-        }
-    }
-
-    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     companion object {
         const val EXTRA_SET = "mystery_set"

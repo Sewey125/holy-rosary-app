@@ -86,8 +86,10 @@ class RosaryAppTest {
             .putExtra(PrayerActivity.EXTRA_SET, set.name)
 
         ActivityScenario.launch<PrayerActivity>(intent).use { scenario ->
-            // Opening prayers
+            // Opening prayers, with the rosary drawn
             onView(withId(R.id.stageText)).check(matches(withText("OPENING PRAYERS")))
+            onView(withId(R.id.rosaryView)).check(matches(isDisplayed()))
+            onView(withId(R.id.mysteryImage)).check(matches(isDisplayed()))
             Screenshots.take("04_prayer_sign_of_cross")
             nextTimes(3) // Sign of the Cross, Creed, Our Father
             onView(withId(R.id.counterText)).check(matches(withText("Hail Mary 1 of 3")))

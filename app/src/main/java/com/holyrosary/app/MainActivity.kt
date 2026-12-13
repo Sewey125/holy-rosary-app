@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
@@ -24,6 +25,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var akhandaLabel: TextView
     private lateinit var akhandaHint: TextView
     private lateinit var akhandaSwitch: MaterialSwitch
+    private lateinit var setImage: ImageView
     private lateinit var setLabel: TextView
     private lateinit var setName: TextView
     private lateinit var setDays: TextView
@@ -47,6 +49,7 @@ class MainActivity : AppCompatActivity() {
         akhandaLabel = findViewById(R.id.akhandaLabel)
         akhandaHint = findViewById(R.id.akhandaHint)
         akhandaSwitch = findViewById(R.id.akhandaSwitch)
+        setImage = findViewById(R.id.setImage)
         setLabel = findViewById(R.id.setLabel)
         setName = findViewById(R.id.setName)
         setDays = findViewById(R.id.setDays)
@@ -100,6 +103,7 @@ class MainActivity : AppCompatActivity() {
         val isToday = selectedSet == MysterySet.forToday()
         setLabel.text = if (isToday) ui.todaysMysteries else ui.selectedMysteries
         setName.text = selectedSet.displayName(lang)
+        setImage.setImageResource(selectedSet.picture(0))
         setDays.text = selectedSet.days(lang)
 
         mysteryList.removeAllViews()
@@ -107,6 +111,7 @@ class MainActivity : AppCompatActivity() {
         selectedSet.mysteries.forEachIndexed { i, mystery ->
             val row = inflater.inflate(R.layout.item_mystery, mysteryList, false)
             row.findViewById<TextView>(R.id.mysteryNumber).text = (i + 1).toString()
+            row.findViewById<ImageView>(R.id.mysteryImage).setImageResource(selectedSet.picture(i))
             row.findViewById<TextView>(R.id.mysteryTitle).text = mystery.title(lang)
             row.findViewById<TextView>(R.id.mysteryFruit).text = "${ui.fruit}: ${mystery.fruit(lang)}"
             mysteryList.addView(row)
