@@ -12,7 +12,7 @@
     <style name="Rosary.NavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
         <item name="android:color">#33E5C76B</item>
     </style>
-    <style name="Rosary.SectionRow">
+    <style name="Rosary.SectionRow" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">22dp</item>
@@ -23,7 +23,7 @@
         <item name="android:paddingEnd">20dp</item>
     </style>
 
-    <style name="Rosary.SectionTitle">
+    <style name="Rosary.SectionTitle" parent="">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_weight">1</item>
@@ -33,7 +33,7 @@
         <item name="android:textStyle">bold</item>
     </style>
 
-    <style name="Rosary.SectionLink">
+    <style name="Rosary.SectionLink" parent="">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:background">?attr/selectableItemBackground</item>
