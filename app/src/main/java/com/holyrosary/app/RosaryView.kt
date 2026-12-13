@@ -67,6 +67,11 @@ class RosaryView @JvmOverloads constructor(
     attrs: AttributeSet? = null,
 ) : View(context, attrs) {
 
+    companion object {
+        /** Height of the loop's centre as a fraction of the view (matches the layout guideline). */
+        const val LOOP_CENTER = 0.29f
+    }
+
     private enum class Kind { SMALL, LARGE, MEDAL, CRUCIFIX }
     private enum class State { UPCOMING, SAID, CURRENT }
 
@@ -148,8 +153,8 @@ class RosaryView @JvmOverloads constructor(
         shaders.clear()
         val pad = 10f * density
         val cx = w / 2f
-        val cy = h * 0.34f
-        val ry = h * 0.27f
+        val cy = h * LOOP_CENTER
+        val ry = h * 0.22f
         val rx = w / 2f - pad - 8f * density
 
         // Loop: lay beads out by arc length round the ellipse, starting just after the medal.
@@ -197,7 +202,7 @@ class RosaryView @JvmOverloads constructor(
         medal.x = cx
         medal.y = cy + ry
         medal.r = small * 1.7f
-        val crossH = (h - pad - (medal.y + medal.r * 1.3f)) * 0.30f
+        val crossH = (h - pad - (medal.y + medal.r * 1.3f)) * 0.32f
         val crucifix = beads[0]
         crucifix.x = cx
         crucifix.r = crossH / 2f
@@ -208,12 +213,14 @@ class RosaryView @JvmOverloads constructor(
         val order = listOf(5, 4, 3, 2, 1)
         val gaps = listOf(1.2f, 1.25f, 1f, 1f, 1.25f, 1.1f)
         val step = (bottom - top) / gaps.sum()
+        // Keep pendant beads from touching on short screens.
+        val pendantSmall = min(small, step * 0.36f)
         var y = top
         for ((i, idx) in order.withIndex()) {
             y += gaps[i] * step
             beads[idx].x = cx
             beads[idx].y = y
-            beads[idx].r = if (beads[idx].kind == Kind.LARGE) small * 1.45f else small
+            beads[idx].r = if (beads[idx].kind == Kind.LARGE) pendantSmall * 1.4f else pendantSmall
         }
     }
 
