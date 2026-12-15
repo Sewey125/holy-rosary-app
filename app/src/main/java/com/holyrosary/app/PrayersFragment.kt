@@ -19,6 +19,7 @@ class PrayersFragment : Fragment(R.layout.fragment_prayers) {
         PrayerBook.ALL.forEach { prayer ->
             val row = inflater.inflate(R.layout.item_prayer_row, list, false)
             row.findViewById<TextView>(R.id.rowTitle).text = prayer.name(lang)
+            row.findViewById<android.widget.ImageView>(R.id.rowIcon).setImageResource(PrayerIcons.of(prayer.id))
             row.findViewById<TextView>(R.id.rowPreview).text =
                 (if (prayer.hasText(lang)) "" else ui.englishOnly + " ") +
                     prayer.text(lang).lineSequence().first().removePrefix("V. ")

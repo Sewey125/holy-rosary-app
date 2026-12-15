@@ -46,6 +46,17 @@
                 android:textColor="@color/text_primary"
                 android:textSize="11sp"
                 android:textStyle="bold" />
+
+            <ImageButton
+                android:id="@+id/calendarButton"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/bg_pill"
+                android:contentDescription="Liturgical calendar"
+                android:padding="9dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_calendar" />
         </LinearLayout>
 
         <TextView
@@ -69,11 +80,21 @@
             android:textSize="15sp"
             android:textStyle="italic" />
 
+        <TextView
+            android:id="@+id/riteSeason"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
         <include layout="@layout/view_cross_divider" />
 
         <!-- Daily Mass Readings -->
         <LinearLayout style="@style/Rosary.SectionRow">
-            <TextView android:id="@+id/readingsHeader" style="@style/Rosary.SectionTitle" />
+            <TextView android:id="@+id/readingsHeader" style="@style/Rosary.SectionTitle" android:drawableStart="@drawable/ic_bible" />
             <TextView android:id="@+id/viewPreviousReadings" style="@style/Rosary.SectionLink" />
         </LinearLayout>
 
@@ -173,7 +194,7 @@
 
         <!-- Daily Prayers -->
         <LinearLayout style="@style/Rosary.SectionRow">
-            <TextView android:id="@+id/prayersHeader" style="@style/Rosary.SectionTitle" />
+            <TextView android:id="@+id/prayersHeader" style="@style/Rosary.SectionTitle" android:drawableStart="@drawable/ic_candle" />
             <TextView android:id="@+id/viewAllPrayers" style="@style/Rosary.SectionLink" />
         </LinearLayout>
 
@@ -196,7 +217,7 @@
 
         <!-- Daily Rosary -->
         <LinearLayout style="@style/Rosary.SectionRow">
-            <TextView android:id="@+id/rosaryHeader" style="@style/Rosary.SectionTitle" />
+            <TextView android:id="@+id/rosaryHeader" style="@style/Rosary.SectionTitle" android:drawableStart="@drawable/ic_rosary_gold" />
             <TextView android:id="@+id/viewAllRosary" style="@style/Rosary.SectionLink" />
         </LinearLayout>
 
@@ -215,6 +236,13 @@
                 android:orientation="horizontal"
                 android:paddingBottom="6dp" />
         </HorizontalScrollView>
+
+        <!-- Prayer Record -->
+        <LinearLayout style="@style/Rosary.SectionRow">
+            <TextView android:id="@+id/recordHeader" style="@style/Rosary.SectionTitle" android:drawableStart="@drawable/ic_cross_ornate" />
+        </LinearLayout>
+
+        <include layout="@layout/view_prayer_record" />
 
         <TextView
             android:id="@+id/sourceNote"

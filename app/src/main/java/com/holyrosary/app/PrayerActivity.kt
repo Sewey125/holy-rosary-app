@@ -279,6 +279,7 @@ class PrayerActivity : AppCompatActivity(), VoiceListener.Callback {
 
     private fun onRosaryComplete() {
         completed = true
+        PrayerLog.record(this, set, steps.count { it.kind == PrayerKind.HAIL_MARY })
         voiceWanted = false
         voice.stop()
         updateMicButton()

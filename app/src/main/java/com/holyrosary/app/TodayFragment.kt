@@ -46,11 +46,26 @@ class TodayFragment : Fragment(R.layout.fragment_today) {
                 setSize(dp(10), dp(10))
             }
             pill.setCompoundDrawablesRelativeWithIntrinsicBounds(dot, null, null, null)
+            pill.backgroundTintList = android.content.res.ColorStateList.valueOf(SeasonTheme.today(requireActivity()).pill)
             view.findViewById<ImageView>(R.id.readingsImage).setImageResource(day.picture)
         } else {
             pill.visibility = View.GONE
             feast.visibility = View.GONE
             view.findViewById<ImageView>(R.id.readingsImage).setImageResource(R.drawable.mystery_proclamation)
+        }
+
+        // The Syro-Malabar season, feast and fast
+        val syro = SyroMalabarCalendar.dayFor(today)
+        view.findViewById<TextView>(R.id.riteSeason).apply {
+            visibility = View.VISIBLE
+            text = listOfNotNull(
+                ui.syroMalabar + ": " + ui.seasonWeek(syro.season.name(lang), syro.week),
+                syro.feast(lang),
+                syro.fast(lang),
+            ).joinToString(" · ")
+        }
+        view.findViewById<View>(R.id.calendarButton).setOnClickListener {
+            startActivity(Intent(context, CalendarActivity::class.java))
         }
 
         // Daily Mass readings
@@ -89,7 +104,14 @@ class TodayFragment : Fragment(R.layout.fragment_today) {
         val inflater = LayoutInflater.from(context)
         PrayerBook.DAILY.map(PrayerBook::byId).forEach { prayer ->
             val chip = inflater.inflate(R.layout.item_prayer_chip, chips, false)
-            chip.findViewById<TextView>(R.id.chipText).text = prayer.name(lang)
+            chip.findViewById<TextView>(R.id.chipText).apply {
+                text = prayer.name(lang)
+                val icon = context.getDrawable(PrayerIcons.of(prayer.id))!!.mutate()
+                val size = dp(20)
+                icon.setBounds(0, 0, size, size)
+                setCompoundDrawablesRelative(icon, null, null, null)
+                compoundDrawablePadding = dp(8)
+            }
             chip.setOnClickListener { startActivity(PrayerTextActivity.intent(context, prayer.id)) }
             chips.addView(chip)
         }
@@ -121,6 +143,9 @@ class TodayFragment : Fragment(R.layout.fragment_today) {
             cards.addView(card)
         }
 
+        view.findViewById<TextView>(R.id.recordHeader).text = ui.prayerRecord
+        PrayerRecordCard.bind(view, lang)
+
         view.findViewById<TextView>(R.id.sourceNote).text =
             listOf(ui.readingsSource, ui.readingsInEnglish).filter { it.isNotBlank() }.joinToString("\n")
     }
@@ -145,6 +170,11 @@ class TodayFragment : Fragment(R.layout.fragment_today) {
             citation.text = gospel.source
             gospelText = gospel.source + ".\n" + gospel.text
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        view?.let { PrayerRecordCard.bind(it, lang) } // a Rosary may have just been finished
     }
 
     override fun onPause() {

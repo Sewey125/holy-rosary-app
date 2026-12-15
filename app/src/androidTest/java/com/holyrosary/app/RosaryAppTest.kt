@@ -37,7 +37,55 @@ class RosaryAppTest {
     val mic: GrantPermissionRule = GrantPermissionRule.grant(android.Manifest.permission.RECORD_AUDIO)
 
     @Before
-    fun englishStandardRosary() = Settings.clear(ApplicationProvider.getApplicationContext())
+    fun englishStandardRosary() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        Settings.clear(context)
+        PrayerLog.clear(context)
+        SeasonTheme.overrideColor = null
+    }
+
+    @Test
+    fun prayerRecordShowsCompletedRosaries() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val yesterday = java.util.Calendar.getInstance().apply { add(java.util.Calendar.DAY_OF_YEAR, -1) }.time
+        PrayerLog.record(context, MysterySet.JOYFUL, 53, yesterday)
+        PrayerLog.record(context, MysterySet.SORROWFUL, 53)
+        PrayerLog.record(context, MysterySet.GLORIOUS, 203)
+        ActivityScenario.launch(MainActivity::class.java).use {
+            onView(withId(R.id.prayerRecordCard)).perform(scrollTo()).check(matches(isDisplayed()))
+            onView(withId(R.id.recordTotal)).check(matches(withText("3")))
+            onView(withId(R.id.recordStreak)).check(matches(withText("2")))
+            onView(withId(R.id.recordHailMarys)).check(matches(withText("309")))
+            Screenshots.take("00e_prayer_record")
+        }
+    }
+
+    @Test
+    fun calendarShowsBothRites() {
+        ActivityScenario.launch(MainActivity::class.java).use {
+            onView(withId(R.id.riteSeason)).check(matches(withText(containsString("Syro-Malabar"))))
+            onView(withId(R.id.calendarButton)).perform(click())
+            onView(withId(R.id.calendarTitle)).check(matches(withText("Liturgical Calendar")))
+            Screenshots.take("00f_calendar_syro_malabar")
+            onView(withId(R.id.riteLatin)).perform(click())
+            onView(withId(R.id.dayDetail)).check(matches(withText(containsString("Vestments"))))
+            Screenshots.take("00g_calendar_latin")
+            onView(withId(R.id.nextMonth)).perform(click())
+            Screenshots.take("00h_calendar_latin_next_month")
+        }
+    }
+
+    @Test
+    fun themeFollowsTheVestments() {
+        listOf("GREEN", "PURPLE", "RED", "ROSE", "WHITE").forEach { color ->
+            SeasonTheme.overrideColor = color
+            ActivityScenario.launch(MainActivity::class.java).use {
+                onView(withId(R.id.todayTitle)).check(matches(isDisplayed()))
+                Screenshots.take("00t_theme_${color.lowercase()}")
+            }
+        }
+        SeasonTheme.overrideColor = null
+    }
 
     private fun next() = onView(withId(R.id.nextButton)).perform(click())
 

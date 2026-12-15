@@ -83,7 +83,25 @@ data class UiText(
     val about: String,
     val aboutText: String,
     val todayTag: String,
-)
+    val prayerRecord: String,
+    val rosariesPrayed: String,
+    val dayStreak: String,
+    val thisMonth: String,
+    val hailMarysSaid: String,
+    val firstRosaryHint: String,
+    val weekdayInitials: List<String>,
+    val syroMalabar: String,
+    val latinRite: String,
+    val calendarTitle: String,
+    val weekOf: String,
+    val vestments: String,
+    val colorNames: Map<String, String>,
+    val monthLegend: String,
+) {
+    /** "Week 2 of Annunciation" style label. */
+    fun seasonWeek(season: String, week: Int) = weekOf.replace("%s", season).replace("%d", week.toString())
+}
+
 
 object Ui {
     val EN = UiText(
@@ -158,6 +176,23 @@ object Ui {
         about = "About",
         aboutText = "Mass readings: Evangelizo (dailygospel.org), English.\nLiturgical calendar: Romcal, calendar of India.\nPaintings: public domain works from Wikimedia Commons.",
         todayTag = "TODAY",
+        prayerRecord = "Prayer Record",
+        rosariesPrayed = "Rosaries prayed",
+        dayStreak = "Day streak",
+        thisMonth = "This month",
+        hailMarysSaid = "Hail Marys",
+        firstRosaryHint = "Pray your first Rosary and it will be recorded here.",
+        weekdayInitials = listOf("S", "M", "T", "W", "T", "F", "S"),
+        syroMalabar = "Syro-Malabar",
+        latinRite = "Latin",
+        calendarTitle = "Liturgical Calendar",
+        weekOf = "Week %d of %s",
+        vestments = "Vestments",
+        colorNames = mapOf(
+            "WHITE" to "White", "GREEN" to "Green", "PURPLE" to "Purple",
+            "RED" to "Red", "ROSE" to "Rose", "BLACK" to "Black",
+        ),
+        monthLegend = "Seasons this month",
     )
 
     val ML = UiText(
@@ -232,6 +267,23 @@ object Ui {
         about = "വിവരങ്ങൾ",
         aboutText = "ദിവ്യബലി വായനകൾ: Evangelizo (dailygospel.org), ഇംഗ്ലീഷ്.\nആരാധനാക്രമ കലണ്ടർ: Romcal, ഇന്ത്യ.\nചിത്രങ്ങൾ: Wikimedia Commons-ലെ പൊതുസഞ്ചയ ചിത്രങ്ങൾ.",
         todayTag = "ഇന്ന്",
+        prayerRecord = "പ്രാർത്ഥനാ രേഖ",
+        rosariesPrayed = "ജപമാലകൾ",
+        dayStreak = "തുടർച്ച",
+        thisMonth = "ഈ മാസം",
+        hailMarysSaid = "നന്മ നിറഞ്ഞ",
+        firstRosaryHint = "ആദ്യ ജപമാല ചൊല്ലുമ്പോൾ അത് ഇവിടെ രേഖപ്പെടുത്തും.",
+        weekdayInitials = listOf("ഞ", "തി", "ചൊ", "ബു", "വ്യ", "വെ", "ശ"),
+        syroMalabar = "സീറോ-മലബാർ",
+        latinRite = "ലത്തീൻ",
+        calendarTitle = "ആരാധനാക്രമ കലണ്ടർ",
+        weekOf = "%s, %d-ാം ആഴ്ച",
+        vestments = "തിരുവസ്ത്രം",
+        colorNames = mapOf(
+            "WHITE" to "വെള്ള", "GREEN" to "പച്ച", "PURPLE" to "വയലറ്റ്",
+            "RED" to "ചുവപ്പ്", "ROSE" to "റോസ്", "BLACK" to "കറുപ്പ്",
+        ),
+        monthLegend = "ഈ മാസത്തെ കാലങ്ങൾ",
     )
 
     fun of(lang: Lang): UiText = if (lang == Lang.ML) ML else EN
@@ -254,6 +306,13 @@ object Settings {
 
     fun setAkhanda(context: Context, on: Boolean) =
         context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean("akhanda", on).apply()
+
+    /** Which rite the calendar shows: true for Syro-Malabar (the default), false for Latin. */
+    fun syroMalabar(context: Context): Boolean =
+        context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean("syro_malabar", true)
+
+    fun setSyroMalabar(context: Context, on: Boolean) =
+        context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean("syro_malabar", on).apply()
 
     fun clear(context: Context) =
         context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().clear().apply()

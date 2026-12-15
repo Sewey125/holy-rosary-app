@@ -20,11 +20,12 @@
         android:padding="16dp">
 
         <ImageView
-            android:layout_width="12dp"
-            android:layout_height="16dp"
+            android:id="@+id/rowIcon"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
             android:layout_marginEnd="14dp"
             android:importantForAccessibility="no"
-            android:src="@drawable/ic_cross_small" />
+            android:src="@drawable/ic_cross_ornate" />
 
         <LinearLayout
             android:layout_width="0dp"

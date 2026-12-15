@@ -29,6 +29,7 @@ class ReadingsActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_readings)
+        SeasonTheme.today(this).apply(this)
         lang = Settings.lang(this)
         ui = Ui.of(lang)
         repository = ReadingsRepository(this)

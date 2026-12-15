@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Prayer Record: how many Rosaries have been prayed, the streak, and this week as beads -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/prayerRecordCard"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="20dp"
+    android:layout_marginTop="6dp"
+    android:layout_marginEnd="20dp"
+    app:cardBackgroundColor="#FFFFFDF7"
+    app:cardCornerRadius="20dp"
+    app:cardElevation="2dp"
+    app:strokeColor="@color/rosary_gold"
+    app:strokeWidth="1dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="18dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/recordTotal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="serif"
+                    android:includeFontPadding="false"
+                    android:textColor="@color/rosary_gold_dark"
+                    android:textSize="44sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/recordTotalLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="serif"
+                    android:textColor="@color/text_primary"
+                    android:textSize="15sp"
+                    android:textStyle="italic" />
+            </LinearLayout>
+
+            <ImageView
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_crown" />
+        </LinearLayout>
+
+        <!-- Three small figures, divided by fine gold rules -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:orientation="horizontal">
+
+            <LinearLayout style="@style/Rosary.RecordStat">
+                <TextView android:id="@+id/recordStreak" style="@style/Rosary.RecordNumber" />
+                <TextView android:id="@+id/recordStreakLabel" style="@style/Rosary.RecordLabel" />
+            </LinearLayout>
+
+            <View style="@style/Rosary.RecordRule" />
+
+            <LinearLayout style="@style/Rosary.RecordStat">
+                <TextView android:id="@+id/recordMonth" style="@style/Rosary.RecordNumber" />
+                <TextView android:id="@+id/recordMonthLabel" style="@style/Rosary.RecordLabel" />
+            </LinearLayout>
+
+            <View style="@style/Rosary.RecordRule" />
+
+            <LinearLayout style="@style/Rosary.RecordStat">
+                <TextView android:id="@+id/recordHailMarys" style="@style/Rosary.RecordNumber" />
+                <TextView android:id="@+id/recordHailMarysLabel" style="@style/Rosary.RecordLabel" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- The last seven days as beads; gold where a Rosary was prayed -->
+        <LinearLayout
+            android:id="@+id/recordWeek"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="horizontal" />
+
+        <TextView
+            android:id="@+id/recordHint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp"
+            android:visibility="gone" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

@@ -55,6 +55,7 @@ class RosaryFragment : Fragment(R.layout.fragment_rosary) {
     private fun render() {
         val view = view ?: return
         val ui = Ui.of(lang)
+        PrayerRecordCard.bind(view, lang)
         view.findViewById<TextView>(R.id.appTitle).text = ui.appName
         view.findViewById<TextView>(R.id.dateText).text = SimpleDateFormat("EEEE, MMMM d", lang.locale).format(Date())
         view.findViewById<TextView>(R.id.akhandaLabel).text = ui.akhanda
