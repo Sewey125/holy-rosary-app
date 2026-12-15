@@ -23,7 +23,7 @@ object PrayerRecordCard {
         root.findViewById<TextView>(R.id.recordMonth).text = numbers.format(stats.thisMonth)
         root.findViewById<TextView>(R.id.recordMonthLabel).text = ui.thisMonth
         root.findViewById<TextView>(R.id.recordHailMarys).text = numbers.format(stats.hailMarys)
-        root.findViewById<TextView>(R.id.recordHailMarysLabel).text = ui.hailMarysSaid
+        root.findViewById<TextView>(R.id.recordHailMarysLabel).text = ui.hailMarysTotal
         root.findViewById<TextView>(R.id.recordHint).apply {
             visibility = if (stats.total == 0) View.VISIBLE else View.GONE
             text = ui.firstRosaryHint

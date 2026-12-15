@@ -158,6 +158,7 @@ class TodayFragment : Fragment(R.layout.fragment_today) {
         status.text = ui.loadingReadings
         ReadingsRepository(requireContext()).load(date) { readings ->
             if (!isAdded || this.view == null) return@load
+            showSaint(view, date, readings?.saint)
             val gospel = readings?.gospel
             if (gospel == null) {
                 status.text = ui.readingsOffline
@@ -169,6 +170,30 @@ class TodayFragment : Fragment(R.layout.fragment_today) {
             headline.text = Evangelizo.headline(gospel.text)
             citation.text = gospel.source
             gospelText = gospel.source + ".\n" + gospel.text
+        }
+    }
+
+    private fun showSaint(view: View, date: Date, evangelizoSaint: String?) {
+        SaintOfTheDay.load(requireContext(), date, evangelizoSaint) { saint ->
+            if (!isAdded || this.view == null || saint == null) return@load
+            view.findViewById<View>(R.id.saintSection).visibility = View.VISIBLE
+            view.findViewById<TextView>(R.id.saintHeader).text = ui.saintOfDay
+            view.findViewById<TextView>(R.id.saintName).text = saint.name
+            view.findViewById<TextView>(R.id.saintPray).text = ui.prayForUs
+            val image = view.findViewById<ImageView>(R.id.saintImage)
+            if (saint.picture != null) {
+                image.setImageBitmap(saint.picture)
+                image.scaleType = ImageView.ScaleType.CENTER_CROP
+                view.findViewById<TextView>(R.id.saintCredit).text = ui.imageCredit
+            } else {
+                image.setImageResource(R.drawable.ic_crown)
+                image.scaleType = ImageView.ScaleType.CENTER_INSIDE
+                view.findViewById<TextView>(R.id.saintCredit).text = ""
+            }
+            view.findViewById<View>(R.id.saintCard).apply {
+                contentDescription = "${ui.saintOfDay}: ${saint.name}"
+                setOnClickListener { startActivity(ReadingsActivity.intent(requireContext(), date)) }
+            }
         }
     }
 

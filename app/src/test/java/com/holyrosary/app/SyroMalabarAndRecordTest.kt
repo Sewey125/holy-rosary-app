@@ -92,4 +92,26 @@ class SyroMalabarAndRecordTest {
         }
         assertEquals("WHITE", SeasonTheme.forColor(null).color)
     }
+
+    @Test
+    fun saintOfTheDayIsChosenAndCleaned() {
+        assertEquals("Saint John of the Cross",
+            SaintOfTheDay.choose("Saint John of the Cross, Priest and Doctor", "St. Virginia Centurione Bracelli, Foundress (1587-1651)"))
+        assertEquals("Our Lady of Guadalupe", SaintOfTheDay.choose("Our Lady of Guadalupe", "St. Juan Diego"))
+        assertEquals("Saint Virginia Centurione Bracelli",
+            SaintOfTheDay.choose("Tuesday of the 3rd week of Advent", "St. Virginia Centurione Bracelli, Foundress (1587-1651)\nSt. Mesmin"))
+        assertEquals("Saint Mesmin", SaintOfTheDay.choose(null, "St. Mesmin, Abbot († 520)"))
+        assertEquals("Saints Cyril and Methodius", SaintOfTheDay.choose(null, "Sts. Cyril and Methodius"))
+        assertNull(SaintOfTheDay.choose("Wednesday of the 3rd week of Advent", ""))
+    }
+
+    @Test
+    fun onlyMatchingFreePicturesAreUsed() {
+        assertEquals(true, SaintOfTheDay.titleMatches("Saint John of the Cross", "John of the Cross"))
+        assertEquals(true, SaintOfTheDay.titleMatches("Saint Mesmin", "Mesmin"))
+        assertEquals(false, SaintOfTheDay.titleMatches("Saint Mesmin", "List of saints"))
+        assertEquals(true, SaintOfTheDay.isCommonsImage("https://upload.wikimedia.org/wikipedia/commons/9/9f/Zurbaran.jpg"))
+        assertEquals(false, SaintOfTheDay.isCommonsImage("https://upload.wikimedia.org/wikipedia/en/1/1a/Photo.jpg"))
+        assertEquals(false, SaintOfTheDay.isCommonsImage("https://example.com/wikipedia/commons/x.jpg"))
+    }
 }

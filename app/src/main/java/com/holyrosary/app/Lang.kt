@@ -87,7 +87,7 @@ data class UiText(
     val rosariesPrayed: String,
     val dayStreak: String,
     val thisMonth: String,
-    val hailMarysSaid: String,
+    val hailMarysTotal: String,
     val firstRosaryHint: String,
     val weekdayInitials: List<String>,
     val syroMalabar: String,
@@ -97,6 +97,8 @@ data class UiText(
     val vestments: String,
     val colorNames: Map<String, String>,
     val monthLegend: String,
+    val prayForUs: String,
+    val imageCredit: String,
 ) {
     /** "Week 2 of Annunciation" style label. */
     fun seasonWeek(season: String, week: Int) = weekOf.replace("%s", season).replace("%d", week.toString())
@@ -180,7 +182,7 @@ object Ui {
         rosariesPrayed = "Rosaries prayed",
         dayStreak = "Day streak",
         thisMonth = "This month",
-        hailMarysSaid = "Hail Marys",
+        hailMarysTotal = "Hail Marys",
         firstRosaryHint = "Pray your first Rosary and it will be recorded here.",
         weekdayInitials = listOf("S", "M", "T", "W", "T", "F", "S"),
         syroMalabar = "Syro-Malabar",
@@ -193,6 +195,8 @@ object Ui {
             "RED" to "Red", "ROSE" to "Rose", "BLACK" to "Black",
         ),
         monthLegend = "Seasons this month",
+        prayForUs = "Pray for us.",
+        imageCredit = "Image: Wikipedia / Wikimedia Commons",
     )
 
     val ML = UiText(
@@ -271,7 +275,7 @@ object Ui {
         rosariesPrayed = "ജപമാലകൾ",
         dayStreak = "തുടർച്ച",
         thisMonth = "ഈ മാസം",
-        hailMarysSaid = "നന്മ നിറഞ്ഞ",
+        hailMarysTotal = "നന്മ നിറഞ്ഞ",
         firstRosaryHint = "ആദ്യ ജപമാല ചൊല്ലുമ്പോൾ അത് ഇവിടെ രേഖപ്പെടുത്തും.",
         weekdayInitials = listOf("ഞ", "തി", "ചൊ", "ബു", "വ്യ", "വെ", "ശ"),
         syroMalabar = "സീറോ-മലബാർ",
@@ -284,6 +288,8 @@ object Ui {
             "RED" to "ചുവപ്പ്", "ROSE" to "റോസ്", "BLACK" to "കറുപ്പ്",
         ),
         monthLegend = "ഈ മാസത്തെ കാലങ്ങൾ",
+        prayForUs = "ഞങ്ങൾക്കുവേണ്ടി പ്രാർത്ഥിക്കണമേ.",
+        imageCredit = "ചിത്രം: Wikipedia / Wikimedia Commons",
     )
 
     fun of(lang: Lang): UiText = if (lang == Lang.ML) ML else EN

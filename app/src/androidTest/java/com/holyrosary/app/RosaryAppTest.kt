@@ -116,6 +116,21 @@ class RosaryAppTest {
             onView(withId(R.id.todayScroll)).perform(androidx.test.espresso.action.ViewActions.swipeDown())
             Screenshots.take("00_today")
 
+            // The saint's picture comes from Wikipedia: wait for it, but don't fail when offline.
+            var saint = false
+            repeat(30) {
+                if (!saint) {
+                    scenario.onActivity { a -> saint = a.findViewById<View>(R.id.saintSection).visibility == View.VISIBLE }
+                    if (!saint) Thread.sleep(500)
+                }
+            }
+            if (saint) {
+                Thread.sleep(1500)
+                onView(withId(R.id.saintCard)).perform(scrollTo())
+                Screenshots.take("00s_saint_of_the_day")
+                onView(withId(R.id.todayScroll)).perform(androidx.test.espresso.action.ViewActions.swipeDown())
+            }
+
             onView(withText("Angelus")).perform(click())
             onView(withId(R.id.prayerTitle)).check(matches(withText("Angelus")))
             Screenshots.take("00c_angelus")
