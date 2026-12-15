@@ -15,7 +15,15 @@ data class LiturgicalDay(
     val color: String,
     /** Advent, Christmastide, Lent, Holy Week, Easter, Early/Later Ordinary Time … */
     val season: String,
+    /** Latin title as in the Missale Romanum, e.g. "Dominica III Adventus". */
+    val latin: String = "",
 ) {
+    /** "3rd Sunday of Advent" -> "Third Sunday of Advent". */
+    val displayName: String
+        get() = name.replace(Regex("\\b(\\d{1,2})(st|nd|rd|th)\\b")) { m ->
+            ORDINALS.getOrNull(m.groupValues[1].toInt()) ?: m.value
+        }.replaceFirstChar { it.uppercase() }
+
     /** The liturgical colour as an ARGB colour for the screen. */
     val colorArgb: Long
         get() = when (color) {
@@ -76,7 +84,7 @@ object LiturgicalCalendar {
     }
 
     private fun dayFrom(o: JSONObject) =
-        LiturgicalDay(o.optString("n"), o.optString("r"), o.optString("c"), o.optString("s"))
+        LiturgicalDay(o.optString("n"), o.optString("r"), o.optString("c"), o.optString("s"), o.optString("l"))
 
     /** The celebration for [date], or null outside the years in the calendar. */
     fun dayFor(context: Context, date: Date): LiturgicalDay? {
@@ -86,3 +94,11 @@ object LiturgicalCalendar {
         return all.optJSONObject(key(date))?.let(::dayFrom)
     }
 }
+
+private val ORDINALS = listOf(
+    "", "First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth", "Ninth", "Tenth",
+    "Eleventh", "Twelfth", "Thirteenth", "Fourteenth", "Fifteenth", "Sixteenth", "Seventeenth", "Eighteenth",
+    "Nineteenth", "Twentieth", "Twenty-first", "Twenty-second", "Twenty-third", "Twenty-fourth", "Twenty-fifth",
+    "Twenty-sixth", "Twenty-seventh", "Twenty-eighth", "Twenty-ninth", "Thirtieth", "Thirty-first",
+    "Thirty-second", "Thirty-third", "Thirty-fourth",
+)

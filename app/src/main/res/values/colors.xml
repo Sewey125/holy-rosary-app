@@ -13,4 +13,6 @@
     <color name="gold_light">#FFF3E7C0</color>
     <color name="bead_empty">#FFCFCAC0</color>
     <color name="rosary_gold_dark">#9A7420</color>
+    <!-- The red of a missal's rubrics -->
+    <color name="rubric">#FF8E1B22</color>
 </resources>

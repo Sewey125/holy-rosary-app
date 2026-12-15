@@ -54,6 +54,12 @@ for ever and ever. Amen."""
     const val ACT_OF_CONTRITION = """O my God, I am heartily sorry for having offended thee, and I detest all my sins because of thy just punishments, but most of all because they offend thee, my God, who art all good and deserving of all my love. I firmly resolve, with the help of thy grace, to sin no more and to avoid the near occasion of sin. Amen."""
 
     val ALL = listOf(
+        BookPrayer("rosary", "Holy Rosary", "പരിശുദ്ധ ജപമാല", PrayerTexts.HOW_TO_PRAY_THE_ROSARY),
+        BookPrayer("litany", "Litany of the Blessed Virgin Mary", "പരിശുദ്ധ കന്യകാമറിയത്തിന്റെ ലുത്തിനിയ", PrayerTexts.LITANY_OF_LORETO),
+        BookPrayer("mercy", "Divine Mercy Chaplet", "കരുണക്കൊന്ത", PrayerTexts.DIVINE_MERCY),
+        BookPrayer("sacred_heart", "Sacred Heart of Jesus", "ഈശോയുടെ തിരുഹൃദയ പ്രതിഷ്ഠ", PrayerTexts.SACRED_HEART),
+        BookPrayer("joseph", "Prayer to St. Joseph", "വിശുദ്ധ യൗസേപ്പിതാവിനോടുള്ള പ്രാർത്ഥന", PrayerTexts.ST_JOSEPH),
+        BookPrayer("joseph_memorare", "Memorare to St. Joseph", "വിശുദ്ധ യൗസേപ്പിതാവേ, ഓർക്കണമേ", PrayerTexts.ST_JOSEPH_MEMORARE),
         BookPrayer("angelus", "Angelus", "കർത്താവിന്റെ മാലാഖ", ANGELUS),
         BookPrayer("anima", "Anima Christi", "മിശിഹായുടെ ആത്മാവേ", ANIMA_CHRISTI),
         BookPrayer("creed", "Apostles' Creed", "വിശ്വാസപ്രമാണം", Prayers.APOSTLES_CREED, PrayersMl.APOSTLES_CREED),
@@ -70,7 +76,7 @@ for ever and ever. Amen."""
     )
 
     /** The prayers shown as chips on the Today screen. */
-    val DAILY = listOf("angelus", "anima", "creed", "memorare", "michael")
+    val DAILY = listOf("angelus", "mercy", "litany", "sacred_heart", "joseph", "anima", "memorare", "michael", "creed")
 
     fun byId(id: String) = ALL.first { it.id == id }
 }

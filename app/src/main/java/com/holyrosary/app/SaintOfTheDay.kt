@@ -85,8 +85,8 @@ object SaintOfTheDay {
         return BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = sample })
     }
 
-    private val executor = Executors.newSingleThreadExecutor()
-    private val main = Handler(Looper.getMainLooper())
+    private val executor by lazy { Executors.newSingleThreadExecutor() }
+    private val main by lazy { Handler(Looper.getMainLooper()) }
 
     /**
      * Works out today's saint and loads their picture in the background, keeping it on the phone.

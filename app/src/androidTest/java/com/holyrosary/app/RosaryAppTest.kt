@@ -99,8 +99,10 @@ class RosaryAppTest {
         val feast = LiturgicalCalendar.dayFor(context, java.util.Date())
         val todaysSet = MysterySet.forToday()
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-            onView(withId(R.id.todayTitle)).check(matches(withText("Today")))
-            if (feast != null) onView(withId(R.id.feastName)).check(matches(withText(containsString(feast.name))))
+            if (feast != null) {
+                onView(withId(R.id.todayTitle)).check(matches(withText(feast.latin)))
+                onView(withId(R.id.feastName)).check(matches(withText(containsString(feast.displayName))))
+            }
             onView(withId(R.id.readingsCard)).check(matches(isDisplayed()))
             onView(withText("Angelus")).check(matches(isDisplayed()))
             onView(withContentDescription(todaysSet.displayName)).perform(scrollTo()).check(matches(isDisplayed()))
@@ -148,6 +150,13 @@ class RosaryAppTest {
         ActivityScenario.launch(MainActivity::class.java).use {
             openTab(R.id.nav_prayers)
             onView(withId(R.id.prayersTitle)).check(matches(withText("Prayers")))
+            onView(withText("Litany of the Blessed Virgin Mary")).perform(click())
+            onView(withId(R.id.prayerBody)).check(matches(withText(containsString("Queen of the most holy Rosary, pray for us."))))
+            Screenshots.take("00i_litany")
+            pressBack()
+            onView(withText("Divine Mercy Chaplet")).perform(scrollTo(), click())
+            onView(withId(R.id.prayerBody)).check(matches(withText(containsString("Jesus, I trust in You."))))
+            pressBack()
             onView(withText("Memorare")).perform(scrollTo()).check(matches(isDisplayed()))
             Screenshots.take("00d_prayers_tab")
         }
@@ -335,7 +344,7 @@ class RosaryAppTest {
             onView(withId(R.id.langMalayalam)).perform(click())
             Screenshots.take("16a_settings_malayalam")
             openTab(R.id.nav_today)
-            onView(withId(R.id.todayTitle)).check(matches(withText("ഇന്ന്")))
+            onView(withId(R.id.riteSeason)).check(matches(withText(containsString("സീറോ-മലബാർ"))))
             Screenshots.take("16b_today_malayalam")
             openTab(R.id.nav_rosary)
             onView(withId(R.id.setLabel)).check(matches(withText("ഇന്നത്തെ രഹസ്യങ്ങൾ")))

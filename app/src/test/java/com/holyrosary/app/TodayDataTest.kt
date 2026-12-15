@@ -74,4 +74,17 @@ class TodayDataTest {
         PrayerBook.DAILY.forEach { PrayerBook.byId(it) }
         assertEquals(PrayerBook.ALL.size, PrayerBook.ALL.map { it.id }.toSet().size)
     }
+
+    @Test
+    fun everyDayHasItsLatinTitle() {
+        assertTrue(calendar.values.all { it.latin.isNotBlank() })
+        assertEquals("Dominica III Adventus", calendar.getValue("2026-12-13").latin)
+        assertEquals("Third Sunday of Advent", calendar.getValue("2026-12-13").displayName)
+        assertEquals("Feria II hebdomadae III Adventus", calendar.getValue("2026-12-14").latin) // St John of the Cross
+        assertEquals("In Nativitate Domini", calendar.getValue("2026-12-25").latin)
+        assertEquals("Dominica XV per annum", calendar.getValue("2026-07-12").latin)
+        assertEquals("Fifteenth Sunday of Ordinary Time", calendar.getValue("2026-07-12").displayName)
+        assertEquals("Feria IV Cinerum", calendar.getValue("2026-02-18").latin)
+        assertEquals("Die 18 decembris", calendar.getValue("2026-12-18").latin)
+    }
 }

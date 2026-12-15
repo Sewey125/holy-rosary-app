@@ -24,6 +24,16 @@ class PrayerTextActivity : AppCompatActivity() {
             }
         }
         findViewById<Button>(R.id.backButton).setOnClickListener { finish() }
+        if (prayer.id == "rosary") {
+            findViewById<Button>(R.id.beginRosaryButton).apply {
+                visibility = View.VISIBLE
+                text = Ui.of(lang).begin
+                setOnClickListener {
+                    val perDecade = if (Settings.akhanda(context)) RosarySequence.AKHANDA else RosarySequence.STANDARD
+                    startActivity(PrayerActivity.intent(context, MysterySet.forToday(), lang, perDecade))
+                }
+            }
+        }
     }
 
     companion object {

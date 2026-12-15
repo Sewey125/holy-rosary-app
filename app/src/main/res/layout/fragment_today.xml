@@ -12,7 +12,7 @@
         android:paddingTop="20dp"
         android:paddingBottom="24dp">
 
-        <!-- Title row: "Today" and the season, in its liturgical colour -->
+        <!-- Season and calendar -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -20,16 +20,6 @@
             android:orientation="horizontal"
             android:paddingStart="20dp"
             android:paddingEnd="20dp">
-
-            <TextView
-                android:id="@+id/todayTitle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:fontFamily="serif"
-                android:textColor="@color/text_primary"
-                android:textSize="34sp"
-                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/seasonPill"
@@ -47,11 +37,15 @@
                 android:textSize="11sp"
                 android:textStyle="bold" />
 
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
             <ImageButton
                 android:id="@+id/calendarButton"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
-                android:layout_marginStart="6dp"
                 android:background="@drawable/bg_pill"
                 android:contentDescription="Liturgical calendar"
                 android:padding="9dp"
@@ -59,35 +53,66 @@
                 android:src="@drawable/ic_calendar" />
         </LinearLayout>
 
+        <!-- The day as a missal names it: Latin title in rubric red, the date, the English name -->
+        <ImageView
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="14dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_cross_ornate" />
+
+        <TextView
+            android:id="@+id/todayTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:fontFamily="serif"
+            android:gravity="center"
+            android:letterSpacing="0.12"
+            android:lineSpacingExtra="4dp"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp"
+            android:textAllCaps="true"
+            android:textColor="@color/rubric"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
         <TextView
             android:id="@+id/todayDate"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:fontFamily="serif"
+            android:gravity="center"
             android:paddingStart="20dp"
             android:paddingEnd="20dp"
-            android:textColor="@color/text_secondary"
-            android:textSize="14sp" />
+            android:textColor="@color/text_primary"
+            android:textSize="16sp" />
 
         <TextView
             android:id="@+id/feastName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
+            android:layout_marginTop="4dp"
             android:fontFamily="serif"
-            android:paddingStart="20dp"
-            android:paddingEnd="20dp"
+            android:gravity="center"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp"
             android:textColor="@color/rosary_gold_dark"
-            android:textSize="15sp"
+            android:textSize="16sp"
             android:textStyle="italic" />
 
         <TextView
             android:id="@+id/riteSeason"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingStart="20dp"
-            android:paddingEnd="20dp"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp"
             android:textColor="@color/text_secondary"
-            android:textSize="13sp"
+            android:textSize="12sp"
             android:visibility="gone" />
 
         <include layout="@layout/view_cross_divider" />

@@ -153,9 +153,10 @@ class CalendarActivity : AppCompatActivity() {
             ).distinct().joinToString("\n")
         } else {
             val day = LiturgicalCalendar.dayFor(this, date)
-            name.text = day?.name ?: "—"
+            name.text = day?.displayName ?: "—"
             detail.text = day?.let {
                 listOf(
+                    it.latin,
                     listOf(it.rankLabel, it.season).filter { s -> s.isNotBlank() }.joinToString(" · "),
                     "${ui.vestments}: ${ui.colorNames[it.color] ?: it.color.lowercase()}",
                 ).filter { s -> s.isNotBlank() }.joinToString("\n")

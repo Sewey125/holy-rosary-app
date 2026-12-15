@@ -81,9 +81,9 @@ class ReadingsActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.dateText).text = SimpleDateFormat("EEE, d MMMM yyyy", lang.locale).format(date)
         val liturgical = LiturgicalCalendar.dayFor(this, date)
         findViewById<ImageView>(R.id.headerImage).setImageResource(liturgical?.picture ?: R.drawable.mystery_proclamation)
-        findViewById<TextView>(R.id.dayTitle).text = liturgical?.name ?: ui.dailyReadings
+        findViewById<TextView>(R.id.dayTitle).text = liturgical?.displayName ?: ui.dailyReadings
         findViewById<TextView>(R.id.dayFeast).text = liturgical?.let {
-            listOf(it.rankLabel, it.season).filter { s -> s.isNotBlank() }.joinToString(" · ")
+            listOf(it.latin, it.rankLabel).filter { s -> s.isNotBlank() }.joinToString(" · ")
         }.orEmpty()
 
         val container = findViewById<LinearLayout>(R.id.readingsContainer)

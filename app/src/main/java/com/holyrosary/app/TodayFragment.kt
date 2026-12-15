@@ -28,16 +28,18 @@ class TodayFragment : Fragment(R.layout.fragment_today) {
         ui = Ui.of(lang)
         val today = Date()
 
-        view.findViewById<TextView>(R.id.todayTitle).text = ui.todayTitle
         view.findViewById<TextView>(R.id.todayDate).text =
-            SimpleDateFormat("EEEE, MMMM d", lang.locale).format(today)
+            SimpleDateFormat("EEEE, d MMMM yyyy", lang.locale).format(today)
 
         // The Church's day: feast and season, in the liturgical colour
         val day = LiturgicalCalendar.dayFor(context, today)
         val pill = view.findViewById<TextView>(R.id.seasonPill)
         val feast = view.findViewById<TextView>(R.id.feastName)
         if (day != null) {
-            feast.text = listOf(day.name, day.rankLabel).filter { it.isNotBlank() }.joinToString(" · ")
+            view.findViewById<TextView>(R.id.todayTitle).text = day.latin.ifBlank { ui.todayTitle }
+            // A memorial on a weekday: the weekday's Latin title, then the saint underneath
+            feast.text = day.displayName + "." +
+                (if (day.rankLabel.isNotBlank() && day.rank != "SOLEMNITY") "  ·  " + day.rankLabel else "")
             pill.text = day.season.ifBlank { day.color.lowercase() }
             val dot = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
@@ -49,6 +51,7 @@ class TodayFragment : Fragment(R.layout.fragment_today) {
             pill.backgroundTintList = android.content.res.ColorStateList.valueOf(SeasonTheme.today(requireActivity()).pill)
             view.findViewById<ImageView>(R.id.readingsImage).setImageResource(day.picture)
         } else {
+            view.findViewById<TextView>(R.id.todayTitle).text = ui.todayTitle
             pill.visibility = View.GONE
             feast.visibility = View.GONE
             view.findViewById<ImageView>(R.id.readingsImage).setImageResource(R.drawable.mystery_proclamation)
