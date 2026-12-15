@@ -21,8 +21,10 @@ class MainActivity : AppCompatActivity() {
             true
         }
         if (savedInstanceState == null) {
-            nav.selectedItemId = R.id.nav_today
+            nav.selectedItemId = intent.getIntExtra(EXTRA_TAB, R.id.nav_today)
         }
+        RosaryReminder.schedule(this)
+        askForNotifications()
     }
 
     private fun applyTabTitles() {
@@ -52,8 +54,28 @@ class MainActivity : AppCompatActivity() {
         nav.selectedItemId = itemId
     }
 
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        intent.getIntExtra(EXTRA_TAB, 0).takeIf { it != 0 }?.let { selectTab(it) }
+    }
+
+    /** Android 13 and later ask before an app may post notifications (once, if the reminder is on). */
+    fun askForNotifications() {
+        if (android.os.Build.VERSION.SDK_INT < 33 || !RosaryReminder.enabled(this)) return
+        val permission = android.Manifest.permission.POST_NOTIFICATIONS
+        if (checkSelfPermission(permission) == android.content.pm.PackageManager.PERMISSION_GRANTED) return
+        val prefs = getSharedPreferences("rosary_reminder", MODE_PRIVATE)
+        if (prefs.getBoolean("asked", false)) return
+        prefs.edit().putBoolean("asked", true).apply()
+        requestPermissions(arrayOf(permission), 7)
+    }
+
     /** Called when the language changes: redraw everything in the new language. */
     fun languageChanged() {
         recreate()
+    }
+
+    companion object {
+        const val EXTRA_TAB = "tab"
     }
 }

@@ -61,6 +61,23 @@ class RosaryAppTest {
     }
 
     @Test
+    fun dailyReminderPostsANotification() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val manager = context.getSystemService(android.app.NotificationManager::class.java)
+        manager.cancelAll()
+        RosaryReminder.show(context)
+        Thread.sleep(500)
+        val posted = manager.activeNotifications.map { it.notification.extras.getString(android.app.Notification.EXTRA_TITLE) }
+        assertEquals(listOf("Time to pray the Holy Rosary"), posted)
+        manager.cancelAll()
+        ActivityScenario.launch(MainActivity::class.java).use {
+            openTab(R.id.nav_settings)
+            onView(withId(R.id.reminderSwitch)).perform(scrollTo()).check(matches(isDisplayed()))
+            Screenshots.take("00j_settings_reminder")
+        }
+    }
+
+    @Test
     fun calendarShowsBothRites() {
         ActivityScenario.launch(MainActivity::class.java).use {
             onView(withId(R.id.riteSeason)).check(matches(withText(containsString("Syro-Malabar"))))

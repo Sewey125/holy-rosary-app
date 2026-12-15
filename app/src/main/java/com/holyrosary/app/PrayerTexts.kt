@@ -18,6 +18,23 @@ Sorrowful Mysteries: Tuesday and Friday
 Glorious Mysteries: Wednesday and Sunday
 Luminous Mysteries: Thursday"""
 
+    private val LORETO_TITLES = listOf(
+        "Holy Mary", "Holy Mother of God", "Holy Virgin of virgins",
+        "Mother of Christ", "Mother of the Church", "Mother of mercy", "Mother of divine grace", "Mother of hope",
+        "Mother most pure", "Mother most chaste", "Mother inviolate", "Mother undefiled",
+        "Mother most amiable", "Mother most admirable", "Mother of good counsel",
+        "Mother of our Creator", "Mother of our Saviour",
+        "Virgin most prudent", "Virgin most venerable", "Virgin most renowned", "Virgin most powerful",
+        "Virgin most merciful", "Virgin most faithful",
+        "Mirror of justice", "Seat of wisdom", "Cause of our joy", "Spiritual vessel", "Vessel of honour",
+        "Singular vessel of devotion", "Mystical rose", "Tower of David", "Tower of ivory", "House of gold",
+        "Ark of the covenant", "Gate of heaven", "Morning star", "Health of the sick", "Refuge of sinners",
+        "Solace of migrants", "Comfort of the afflicted", "Help of Christians",
+        "Queen of Angels", "Queen of Patriarchs", "Queen of Prophets", "Queen of Apostles", "Queen of Martyrs",
+        "Queen of Confessors", "Queen of Virgins", "Queen of all Saints", "Queen conceived without original sin",
+        "Queen assumed into heaven", "Queen of the most holy Rosary", "Queen of families", "Queen of peace",
+    )
+
     /** Litany of Loreto, with the titles added in 2018 (Mother of the Church) and 2020. */
     val LITANY_OF_LORETO: String = buildString {
         appendLine("Lord, have mercy.  R. Lord, have mercy.")
@@ -42,22 +59,6 @@ Luminous Mysteries: Thursday"""
         append("Let us pray. Grant, we beseech thee, O Lord God, that we thy servants may enjoy perpetual health of mind and body; and by the glorious intercession of the Blessed Mary, ever Virgin, may be delivered from present sorrow, and enter into the joy of eternal happiness. Through Christ our Lord. Amen.")
     }
 
-    private val LORETO_TITLES = listOf(
-        "Holy Mary", "Holy Mother of God", "Holy Virgin of virgins",
-        "Mother of Christ", "Mother of the Church", "Mother of mercy", "Mother of divine grace", "Mother of hope",
-        "Mother most pure", "Mother most chaste", "Mother inviolate", "Mother undefiled",
-        "Mother most amiable", "Mother most admirable", "Mother of good counsel",
-        "Mother of our Creator", "Mother of our Saviour",
-        "Virgin most prudent", "Virgin most venerable", "Virgin most renowned", "Virgin most powerful",
-        "Virgin most merciful", "Virgin most faithful",
-        "Mirror of justice", "Seat of wisdom", "Cause of our joy", "Spiritual vessel", "Vessel of honour",
-        "Singular vessel of devotion", "Mystical rose", "Tower of David", "Tower of ivory", "House of gold",
-        "Ark of the covenant", "Gate of heaven", "Morning star", "Health of the sick", "Refuge of sinners",
-        "Solace of migrants", "Comfort of the afflicted", "Help of Christians",
-        "Queen of Angels", "Queen of Patriarchs", "Queen of Prophets", "Queen of Apostles", "Queen of Martyrs",
-        "Queen of Confessors", "Queen of Virgins", "Queen of all Saints", "Queen conceived without original sin",
-        "Queen assumed into heaven", "Queen of the most holy Rosary", "Queen of families", "Queen of peace",
-    )
 
     /** Pope Leo XIII, Quamquam pluries (1889). */
     const val ST_JOSEPH = """To you, O blessed Joseph, do we come in our tribulation, and having implored the help of your most holy Spouse, we confidently invoke your patronage also.

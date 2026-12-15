@@ -99,6 +99,13 @@ data class UiText(
     val monthLegend: String,
     val prayForUs: String,
     val imageCredit: String,
+    val reminderTitle: String,
+    val reminderBody: String,
+    val reminderChannel: String,
+    val reminderSection: String,
+    val reminderSwitch: String,
+    val reminderTime: String,
+    val playBell: String,
 ) {
     /** "Week 2 of Annunciation" style label. */
     fun seasonWeek(season: String, week: Int) = weekOf.replace("%s", season).replace("%d", week.toString())
@@ -197,6 +204,13 @@ object Ui {
         monthLegend = "Seasons this month",
         prayForUs = "Pray for us.",
         imageCredit = "Image: Wikipedia / Wikimedia Commons",
+        reminderTitle = "Time to pray the Holy Rosary",
+        reminderBody = "Come, let us pray with Our Lady.",
+        reminderChannel = "Daily Rosary reminder",
+        reminderSection = "Daily reminder",
+        reminderSwitch = "Remind me to pray the Rosary every day",
+        reminderTime = "Time",
+        playBell = "Hear the bell",
     )
 
     val ML = UiText(
@@ -290,6 +304,13 @@ object Ui {
         monthLegend = "ഈ മാസത്തെ കാലങ്ങൾ",
         prayForUs = "ഞങ്ങൾക്കുവേണ്ടി പ്രാർത്ഥിക്കണമേ.",
         imageCredit = "ചിത്രം: Wikipedia / Wikimedia Commons",
+        reminderTitle = "ജപമാല ചൊല്ലാൻ സമയമായി",
+        reminderBody = "വരൂ, പരിശുദ്ധ അമ്മയോടൊപ്പം പ്രാർത്ഥിക്കാം.",
+        reminderChannel = "ദിവസേനയുള്ള ജപമാല ഓർമ്മപ്പെടുത്തൽ",
+        reminderSection = "ദിവസേനയുള്ള ഓർമ്മപ്പെടുത്തൽ",
+        reminderSwitch = "എല്ലാ ദിവസവും ജപമാല ചൊല്ലാൻ ഓർമ്മിപ്പിക്കുക",
+        reminderTime = "സമയം",
+        playBell = "മണിനാദം കേൾക്കുക",
     )
 
     fun of(lang: Lang): UiText = if (lang == Lang.ML) ML else EN

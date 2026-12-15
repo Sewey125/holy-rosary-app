@@ -114,4 +114,14 @@ class SyroMalabarAndRecordTest {
         assertEquals(false, SaintOfTheDay.isCommonsImage("https://upload.wikimedia.org/wikipedia/en/1/1a/Photo.jpg"))
         assertEquals(false, SaintOfTheDay.isCommonsImage("https://example.com/wikipedia/commons/x.jpg"))
     }
+
+    @Test
+    fun reminderRingsTodayOrTomorrow() {
+        val morning = GregorianCalendar(2026, Calendar.DECEMBER, 15, 9, 30).time
+        val night = GregorianCalendar(2026, Calendar.DECEMBER, 15, 21, 0).time
+        assertEquals(GregorianCalendar(2026, Calendar.DECEMBER, 15, 19, 0).time, RosaryReminder.nextTrigger(morning, 19, 0))
+        assertEquals(GregorianCalendar(2026, Calendar.DECEMBER, 16, 19, 0).time, RosaryReminder.nextTrigger(night, 19, 0))
+        assertEquals(GregorianCalendar(2027, Calendar.JANUARY, 1, 6, 15).time,
+            RosaryReminder.nextTrigger(GregorianCalendar(2026, Calendar.DECEMBER, 31, 23, 0).time, 6, 15))
+    }
 }
