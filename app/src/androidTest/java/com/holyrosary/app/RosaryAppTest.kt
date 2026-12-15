@@ -120,7 +120,8 @@ class RosaryAppTest {
                 onView(withId(R.id.todayTitle)).check(matches(withText(feast.latin)))
                 onView(withId(R.id.feastName)).check(matches(withText(containsString(feast.displayName))))
             }
-            onView(withId(R.id.readingsCard)).check(matches(isDisplayed()))
+            onView(withId(R.id.readingsCard)).perform(scrollTo()).check(matches(isDisplayed()))
+            onView(withId(R.id.prayerChips)).perform(scrollTo())
             onView(withText("Angelus")).check(matches(isDisplayed()))
             onView(withContentDescription(todaysSet.displayName)).perform(scrollTo()).check(matches(isDisplayed()))
 
@@ -150,12 +151,13 @@ class RosaryAppTest {
                 onView(withId(R.id.todayScroll)).perform(androidx.test.espresso.action.ViewActions.swipeDown())
             }
 
+            onView(withId(R.id.prayerChips)).perform(scrollTo())
             onView(withText("Angelus")).perform(click())
             onView(withId(R.id.prayerTitle)).check(matches(withText("Angelus")))
             Screenshots.take("00c_angelus")
             pressBack()
 
-            onView(withId(R.id.readingsCard)).perform(click())
+            onView(withId(R.id.readingsCard)).perform(scrollTo(), click())
             onView(withId(R.id.dateText)).check(matches(isDisplayed()))
             Thread.sleep(if (loaded) 1500 else 8000)
             Screenshots.take("00b_readings")
