@@ -2,7 +2,6 @@ package com.holyrosary.app
 
 import android.app.Activity
 import android.content.res.ColorStateList
-import android.graphics.drawable.GradientDrawable
 import android.view.View
 import java.util.Date
 
@@ -13,17 +12,10 @@ import java.util.Date
  */
 data class SeasonTheme(val color: String, val bar: Int, val wash: Int, val pill: Int) {
 
-    /** Parchment page with the day's colour washed across the top. */
-    fun pageBackground() = GradientDrawable(
-        GradientDrawable.Orientation.TOP_BOTTOM,
-        intArrayOf(wash, 0xFFFBF6EA.toInt(), 0xFFEFE3C8.toInt()),
-    )
-
-    /** Colours the status bar and, if given, the bottom bar and page. */
-    fun apply(activity: Activity, bottomBar: View? = null, page: View? = null) {
+    /** Colours the status bar and, if given, the bottom bar, in the day's colour (flat, no fades). */
+    fun apply(activity: Activity, bottomBar: View? = null) {
         activity.window.statusBarColor = bar
         bottomBar?.backgroundTintList = ColorStateList.valueOf(bar)
-        page?.background = pageBackground()
     }
 
     companion object {

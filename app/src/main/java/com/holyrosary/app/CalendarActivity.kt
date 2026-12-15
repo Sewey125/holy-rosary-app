@@ -26,7 +26,7 @@ class CalendarActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_calendar)
-        SeasonTheme.today(this).apply(this, page = findViewById(R.id.calendarRoot))
+        SeasonTheme.today(this).apply(this)
         lang = Settings.lang(this)
         ui = Ui.of(lang)
         syro = Settings.syroMalabar(this)

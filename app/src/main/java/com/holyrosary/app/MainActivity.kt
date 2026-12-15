@@ -14,7 +14,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         nav = findViewById(R.id.bottomNav)
-        SeasonTheme.today(this).apply(this, nav, findViewById(R.id.mainRoot))
+        SeasonTheme.today(this).apply(this, nav)
         applyTabTitles()
         nav.setOnItemSelectedListener { item ->
             show(item.itemId)
