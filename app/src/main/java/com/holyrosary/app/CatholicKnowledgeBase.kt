@@ -48,7 +48,7 @@ object CatholicSearchIndex {
         "rosary" to listOf("mysteries", "hail", "beads", "akhanda"),
         "dead" to listOf("purgatory", "heaven", "hell"),
         "die" to listOf("purgatory", "anointing", "heaven"),
-        "bible" to listOf("scripture", "tradition", "deuterocanonical"),
+        "bible" to listOf("scripture"),
         "priest" to listOf("orders", "father", "celibacy", "confession"),
         "divorce" to listOf("annulment", "matrimony", "marriage"),
         "remarry" to listOf("annulment", "matrimony", "marriage"),
@@ -106,11 +106,10 @@ object CatholicSearchIndex {
     fun buildFtsQuery(query: String): String =
         expandTerms(query).joinToString(" OR ") { "$it*" }
 
-    /** Scores and ranks candidate entries using field-weighted term matching. */
+    /** Scores and ranks candidate entries using field-weighted term matching (capped per query term). */
     fun rank(entries: List<KnowledgeEntry>, query: String, limit: Int = 4): List<KnowledgeMatch> {
-        val directTerms = tokenize(query).toSet()
-        val expandedTerms = expandTerms(query).toSet()
-        if (expandedTerms.isEmpty()) return emptyList()
+        val baseTerms = tokenize(query).distinct()
+        if (baseTerms.isEmpty()) return emptyList()
 
         return entries.mapNotNull { entry ->
             val qTokens = tokenize(entry.question).toSet()
@@ -118,13 +117,22 @@ object CatholicSearchIndex {
             val ansTokens = tokenize(entry.answer).toSet()
             val refTokens = tokenize(entry.references).toSet()
 
+            fun scoreTerm(term: String, weight: Double): Double {
+                var s = 0.0
+                if (qTokens.any { it.startsWith(term) }) s += 3.5 * weight
+                if (tagTokens.any { it.startsWith(term) }) s += 3.0 * weight
+                if (ansTokens.any { it.startsWith(term) }) s += 1.4 * weight
+                if (refTokens.any { it.startsWith(term) }) s += 1.2 * weight
+                return s
+            }
+
             var score = 0.0
-            for (term in expandedTerms) {
-                val weight = if (term in directTerms) 1.0 else 0.55
-                if (qTokens.any { it.startsWith(term) }) score += 3.5 * weight
-                if (tagTokens.any { it.startsWith(term) }) score += 3.0 * weight
-                if (ansTokens.any { it.startsWith(term) }) score += 1.4 * weight
-                if (refTokens.any { it.startsWith(term) }) score += 1.2 * weight
+            for (term in baseTerms) {
+                var best = scoreTerm(term, 1.0)
+                for (syn in SYNONYMS[term].orEmpty()) {
+                    best = maxOf(best, scoreTerm(syn, 0.55))
+                }
+                score += best
             }
             if (score > 0.0) KnowledgeMatch(entry, score) else null
         }.sortedByDescending { it.score }.take(limit)
