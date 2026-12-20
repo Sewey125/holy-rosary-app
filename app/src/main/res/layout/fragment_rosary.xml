@@ -32,6 +32,11 @@
             android:textColor="@color/text_secondary"
             android:textSize="16sp" />
 
+        <include
+            layout="@layout/view_resume_rosary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp" />
 
         <!-- Akhanda Japamala: 50 Hail Marys per mystery -->
         <LinearLayout

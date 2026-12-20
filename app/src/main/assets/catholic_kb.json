@@ -1,0 +1,386 @@
+[
+  {
+    "id": "rosary_what",
+    "category": "Rosary & Marian Devotion",
+    "question": "What is the Holy Rosary and why do Catholics pray it?",
+    "answer": "The Rosary is a Christ-centered, contemplative prayer in which we meditate on the key mysteries of Jesus Christ's life, death, and resurrection alongside the Virgin Mary. As St. John Paul II taught in Rosarium Virginis Mariae, while the lips recite the Our Father and Hail Mary, the mind and heart contemplate Christ through Mary's eyes.",
+    "references": "CCC 2678, 2708; Rosarium Virginis Mariae 1–2",
+    "tags": "rosary beads meditation hail mary mysteries prayer"
+  },
+  {
+    "id": "rosary_repetitive",
+    "category": "Rosary & Marian Devotion",
+    "question": "Doesn't the Rosary violate Jesus' warning against vain repetition in Matthew 6:7?",
+    "answer": "In Matthew 6:7, Jesus condemns empty, mechanical babbling like pagans who think sheer word count forces God to listen—not heartfelt repeated prayer. Jesus Himself prayed the same words three times in Gethsemane (Matthew 26:44), and Psalm 136 repeats 'His mercy endures forever' 26 times. The Rosary repeats simple vocal prayers as a steady rhythm while the heart meditates on Gospel mysteries.",
+    "references": "Matthew 6:7, 26:44; Psalm 136; Revelation 4:8; CCC 2678",
+    "tags": "vain repetition babbling matthew 6:7 hail mary many times"
+  },
+  {
+    "id": "rosary_mysteries",
+    "category": "Rosary & Marian Devotion",
+    "question": "What are the four sets of Mysteries of the Rosary and which days are they prayed?",
+    "answer": "The Rosary has four sets of five mysteries: the Joyful Mysteries (Monday & Saturday: Annunciation, Visitation, Nativity, Presentation, Finding in the Temple), the Luminous Mysteries (Thursday: Baptism of Jesus, Wedding at Cana, Proclamation of the Kingdom, Transfiguration, Institution of the Eucharist), the Sorrowful Mysteries (Tuesday & Friday: Agony in the Garden, Scourging, Crowning with Thorns, Carrying the Cross, Crucifixion), and the Glorious Mysteries (Wednesday & Sunday: Resurrection, Ascension, Pentecost, Assumption, Coronation).",
+    "references": "Rosarium Virginis Mariae 19–23, 38",
+    "tags": "joyful sorrowful glorious luminous mysteries days schedule"
+  },
+  {
+    "id": "rosary_akhanda",
+    "category": "Rosary & Marian Devotion",
+    "question": "What is Akhanda Japamala?",
+    "answer": "Akhanda Japamala is a traditional Kerala Catholic devotion—especially popular in the Syro-Malabar Church—in which 50 Hail Marys are prayed for each of the five mysteries (250 Hail Marys across the Rosary) as a special offering of continuous prayer, penance, and intercession.",
+    "references": "Syro-Malabar & Kerala Catholic devotional tradition",
+    "tags": "akhanda japamala 50 hail marys kerala syro malabar"
+  },
+  {
+    "id": "mary_worship",
+    "category": "Rosary & Marian Devotion",
+    "question": "Do Catholics worship Mary or the Saints?",
+    "answer": "No. Catholics reserve worship (latria, adoration) strictly for God alone—Father, Son, and Holy Spirit. Mary and the saints receive honor and veneration (dulia, and hyperdulia for Mary as Mother of God) because of what God's grace accomplished in them. Asking Mary or a saint to pray for us is the same as asking a faithful friend to pray for us, except they are perfected in heaven.",
+    "references": "CCC 971, 2096–2097, 2677; Luke 1:48; Revelation 5:8",
+    "tags": "worship mary idolatry saints venerate pray to mary latria dulia"
+  },
+  {
+    "id": "mary_intercession",
+    "category": "Rosary & Marian Devotion",
+    "question": "Why ask Mary or saints to pray for us if 1 Timothy 2:5 says Jesus is the one mediator?",
+    "answer": "Jesus Christ is the sole Mediator of salvation between God and humanity (1 Timothy 2:5). However, right before that verse (1 Timothy 2:1–4), St. Paul urges Christians to offer prayers and intercession for one another. Mary and the saints do not replace Christ; they share in His Body and intercede before Him for us, just as Mary interceded at the wedding in Cana (John 2:1–5).",
+    "references": "1 Timothy 2:1–5; John 2:1–11; James 5:16; Revelation 5:8, 8:3–4; CCC 956, 2683",
+    "tags": "mediator intercession pray to saints 1 timothy 2:5"
+  },
+  {
+    "id": "mary_mother_of_god",
+    "category": "Rosary & Marian Devotion",
+    "question": "Why is Mary called the Mother of God (Theotokos)?",
+    "answer": "Mary is not the creator of the divine nature, which is eternal. Rather, because Jesus Christ is one Divine Person with two natures (fully God and fully man), and Mary gave birth to that one Person, she is truly the Mother of God (Theotokos), just as Elizabeth called her 'the mother of my Lord' (Luke 1:43). The Council of Ephesus (AD 431) affirmed this title to protect the truth of Christ's divinity.",
+    "references": "Luke 1:43; Galatians 4:4; CCC 495, 466",
+    "tags": "theotokos mother of god council of ephesus jesus divinity"
+  },
+  {
+    "id": "mary_immaculate_conception",
+    "category": "Rosary & Marian Devotion",
+    "question": "What is the Immaculate Conception?",
+    "answer": "The Immaculate Conception does not refer to Jesus' conception, but to Mary's own conception in her mother Anne's womb. By a singular grace of God, in view of the future merits of Jesus Christ her Savior, Mary was preserved free from all stain of original sin from the first moment of her existence so she could be a pure vessel for the Incarnation.",
+    "references": "CCC 490–493; Luke 1:28 (Kecharitomene, 'full of grace')",
+    "tags": "immaculate conception original sin mary sinless full of grace"
+  },
+  {
+    "id": "mary_assumption",
+    "category": "Rosary & Marian Devotion",
+    "question": "What is the Assumption of Mary?",
+    "answer": "The dogma of the Assumption teaches that when the Virgin Mary completed her earthly life, she was taken up body and soul into heavenly glory by God's power and exalted as Queen of heaven and earth, sharing in advance in the bodily resurrection promised to all the faithful in Christ.",
+    "references": "CCC 966, 974; Revelation 11:19–12:1; Munificentissimus Deus",
+    "tags": "assumption mary body and soul heaven coronation"
+  },
+  {
+    "id": "mary_perpetual_virginity",
+    "category": "Rosary & Marian Devotion",
+    "question": "Why do Catholics believe Mary remained a virgin if the Bible mentions Jesus' brothers?",
+    "answer": "In Hebrew and Aramaic (and the Greek of the Septuagint), there was no separate word for cousin or close kinsman, so 'brother' (adelphos) covered cousins and relatives (as Abraham calls his nephew Lot 'brother' in Genesis 13:8). Scripture shows that 'James and Joseph' called Jesus' brothers in Matthew 13:55 were sons of another Mary, the wife of Clopas (Matthew 27:56; John 19:25). Also, from the cross Jesus entrusted His mother to the Apostle John—something unthinkable under Jewish law if Mary had other biological sons.",
+    "references": "CCC 499–501; Matthew 27:56; John 19:25–27; Genesis 13:8",
+    "tags": "perpetual virginity brothers of jesus cousins adelphos"
+  },
+  {
+    "id": "eucharist_real_presence",
+    "category": "Eucharist & Mass",
+    "question": "What do Catholics mean by the Real Presence and Transubstantiation?",
+    "answer": "Catholics believe that at the consecration during Mass, by the power of Christ's words and the Holy Spirit, the bread and wine truly become the Body, Blood, Soul, and Divinity of Jesus Christ. While the outward appearances (accidents—taste, look, texture) remain bread and wine, the underlying reality (substance) is transformed into Christ Himself—called Transubstantiation.",
+    "references": "CCC 1373–1377; John 6:51–58; Matthew 26:26–28; 1 Corinthians 11:23–29",
+    "tags": "eucharist real presence transubstantiation communion bread wine body blood"
+  },
+  {
+    "id": "eucharist_john6",
+    "category": "Eucharist & Mass",
+    "question": "How does the Bible support the Real Presence in the Eucharist?",
+    "answer": "In John 6:51–56, Jesus says, 'My flesh is true food, and my blood is true drink.' When listeners took Him literally and complained, Jesus did not say He was speaking symbolically; He intensified the word for 'eat' to trogo ('gnaw/chew') and let many disciples walk away (John 6:66). At the Last Supper He declared, 'This is my body,' and Paul warns that receiving unworthily makes one guilty of profaning the Body and Blood of the Lord (1 Corinthians 11:27–29).",
+    "references": "John 6:48–68; Luke 22:19–20; 1 Corinthians 10:16, 11:27–29; CCC 1336–1338",
+    "tags": "john 6 bible eucharist symbolic literal last supper"
+  },
+  {
+    "id": "mass_sunday",
+    "category": "Eucharist & Mass",
+    "question": "Why are Catholics obligated to attend Mass every Sunday?",
+    "answer": "Sunday is the 'Lord's Day,' the day of Jesus' Resurrection. Fulfilling the Third Commandment ('Remember to keep holy the Sabbath day'), the Church gathers as Christ's Body to worship God in the Eucharistic sacrifice. Deliberately skipping Sunday Mass or a Holy Day of Obligation without a serious reason (such as illness, caring for the sick, or inability to travel) is a grave sin.",
+    "references": "CCC 2174–2183; Acts 20:7; Hebrews 10:25",
+    "tags": "sunday obligation miss mass church skip third commandment"
+  },
+  {
+    "id": "mass_sacrifice",
+    "category": "Eucharist & Mass",
+    "question": "Is the Mass re-sacrificing Jesus again and again?",
+    "answer": "No. Jesus died once and for all on Calvary (Hebrews 10:10). The Mass does not repeat or add to Calvary; rather, it re-presents (makes sacramentally present here and now) that one eternal sacrifice of Christ so we can unite ourselves to it and receive its fruits in Holy Communion.",
+    "references": "CCC 1362–1367; Hebrews 7:27, 10:10; Malachi 1:11",
+    "tags": "sacrifice of the mass calvary crucify again hebrews"
+  },
+  {
+    "id": "communion_state_of_grace",
+    "category": "Eucharist & Mass",
+    "question": "Who can receive Holy Communion and why must one be in a state of grace?",
+    "answer": "To receive Holy Communion worthily, a person must be a baptized Catholic in full communion with the Church, observe the Eucharistic fast (one hour before Communion, except water and medicine), and be free from unconfessed mortal sin. St. Paul warns in 1 Corinthians 11:27–29 that anyone who eats and drinks without discerning the Body eats judgment upon himself. If conscious of mortal sin, one must go to Confession first.",
+    "references": "CCC 1385–1389, 1415; 1 Corinthians 11:27–29",
+    "tags": "receive communion fast one hour mortal sin state of grace non catholic"
+  },
+  {
+    "id": "adoration_eucharist",
+    "category": "Eucharist & Mass",
+    "question": "What is Eucharistic Adoration?",
+    "answer": "Eucharistic Adoration is silent or liturgical prayer before Jesus Christ truly present in the consecrated Host (often displayed in a monstrance). Because Christ remains truly present in the consecrated hosts after Mass, adoring Him in the Blessed Sacrament deepens our love for Him and flows directly from and back to the Mass.",
+    "references": "CCC 1378–1381, 1418",
+    "tags": "adoration monstrance blessed sacrament tabernacle holy hour"
+  },
+  {
+    "id": "sacraments_seven",
+    "category": "Sacraments",
+    "question": "What are the Seven Sacraments of the Catholic Church?",
+    "answer": "A sacrament is an outward sign instituted by Christ to give inward grace. The seven sacraments are: (1) Sacraments of Initiation—Baptism, Confirmation, and Eucharist; (2) Sacraments of Healing—Penance/Reconciliation (Confession) and Anointing of the Sick; and (3) Sacraments at the Service of Communion—Holy Orders and Matrimony.",
+    "references": "CCC 1113–1131, 1210–1211",
+    "tags": "seven sacraments initiation healing grace outward sign"
+  },
+  {
+    "id": "confession_priest",
+    "category": "Sacraments",
+    "question": "Why do Catholics confess their sins to a priest instead of going straight to God?",
+    "answer": "All forgiveness comes from God alone, yet Jesus deliberately chose to exercise that forgiveness through His Apostles. On Easter evening, Jesus breathed on the Apostles and said, 'Whose sins you forgive are forgiven them, and whose sins you retain are retained' (John 20:21–23). In Confession, Jesus Himself forgives through the ministry of the priest, giving us certainty of pardon, healing grace, and reconciliation with the Church.",
+    "references": "John 20:21–23; 2 Corinthians 5:18–20; James 5:16; CCC 1441–1446, 1461",
+    "tags": "confession reconciliation penance priest forgive sins john 20"
+  },
+  {
+    "id": "confession_how",
+    "category": "Sacraments",
+    "question": "How do you make a good Confession?",
+    "answer": "First, examine your conscience honestly in prayer. Second, feel genuine sorrow (contrition) for offending God and resolve to avoid sin. Third, confess all mortal sins in kind and number (and any venial sins you wish) clearly to the priest. Fourth, receive absolution and carry out the penance given by the priest.",
+    "references": "CCC 1450–1460, 1491",
+    "tags": "how to go to confession examination of conscience contrition absolution penance"
+  },
+  {
+    "id": "baptism_meaning",
+    "category": "Sacraments",
+    "question": "What does Baptism do and why do Catholics baptize infants?",
+    "answer": "Baptism washes away original sin and any personal sins, makes a person a new creation and child of God, and incorporates them into the Church. Catholics baptize infants because grace is a free gift—not earned—and in the New Testament entire households (including children) were baptized (Acts 16:15, 16:33; Colossians 2:11–12). Parents and godparents pledge to raise the child in the faith.",
+    "references": "CCC 1250–1252, 1262–1274; Acts 2:38–39, 16:15, 16:33; John 3:5",
+    "tags": "baptism infant babies original sin born again"
+  },
+  {
+    "id": "confirmation_meaning",
+    "category": "Sacraments",
+    "question": "What is the Sacrament of Confirmation?",
+    "answer": "Confirmation completes Baptism by a special outpouring of the Holy Spirit, just as the Apostles received at Pentecost and imparted by laying on of hands (Acts 8:14–17). Through anointing with Sacred Chrism, it strengthens the Christian with the gifts of the Spirit to witness boldly to Christ and defend the faith.",
+    "references": "CCC 1285–1316; Acts 8:14–17, 19:5–6",
+    "tags": "confirmation holy spirit chrism pentecost gifts"
+  },
+  {
+    "id": "anointing_sick",
+    "category": "Sacraments",
+    "question": "What is the Anointing of the Sick?",
+    "answer": "Grounded in James 5:14–15, the Anointing of the Sick is administered by a priest to any baptized Catholic facing serious illness, surgery, frailty of old age, or danger of death. It unites the person's suffering with Christ, brings spiritual strength, peace, forgiveness of sins if unable to confess, and physical healing if it is God's will.",
+    "references": "CCC 1499–1525; James 5:14–15; Mark 6:13",
+    "tags": "anointing sick extreme unction last rites dying hospital"
+  },
+  {
+    "id": "holy_orders_priest_father",
+    "category": "Sacraments",
+    "question": "Why do Catholics call priests 'Father' despite Matthew 23:9?",
+    "answer": "In Matthew 23:9, Jesus uses hyperbole to warn against pride and seeking titles in place of God—just as in the same passage He says call no one 'teacher' or 'master,' yet Paul freely calls himself a 'teacher' (1 Timothy 2:7) and 'father' in Christ: 'I became your father in Christ Jesus through the gospel' (1 Corinthians 4:15). Calling a priest 'Father' honors his spiritual fatherhood in the family of God.",
+    "references": "1 Corinthians 4:15; Philemon 1:10; Matthew 23:8–10; CCC 1536",
+    "tags": "call priest father matthew 23:9 spiritual fatherhood"
+  },
+  {
+    "id": "holy_orders_celibacy",
+    "category": "Sacraments",
+    "question": "Why are Roman Catholic priests celibate while Eastern Catholic priests can be married?",
+    "answer": "Priestly celibacy is a Church discipline—not an unchangeable dogma—modeled on Jesus Himself and recommended by St. Paul (1 Corinthians 7:32–35) so a priest can give undivided heart and time to God and the Church. In the Latin (Roman) rite, celibacy is the norm; in the Eastern Catholic Churches (like the Syro-Malabar Church in parts of the diaspora or other Eastern sui iuris Churches), married men may be ordained priests, though bishops are always chosen from celibate clergy.",
+    "references": "CCC 1579–1580; Matthew 19:12; 1 Corinthians 7:32–35",
+    "tags": "celibacy married priests eastern catholic syro malabar"
+  },
+  {
+    "id": "matrimony_annulment",
+    "category": "Sacraments",
+    "question": "What does the Catholic Church teach about marriage, divorce, and annulment?",
+    "answer": "Jesus taught that valid Christian marriage between two baptized persons is a lifelong, indissoluble covenant mirroring Christ's union with the Church (Mark 10:6–12; Ephesians 5:25–32). Civil divorce does not dissolve a valid marriage. An annulment (declaration of nullity) is NOT 'Catholic divorce'; it is a tribunal finding that a valid sacramental marriage never truly existed from the beginning due to a missing essential element (such as lack of consent or capacity).",
+    "references": "CCC 1614–1615, 1629, 1650; Mark 10:6–12; Ephesians 5:25–32",
+    "tags": "marriage matrimony divorce annulment remarriage tribunal"
+  },
+  {
+    "id": "scripture_tradition",
+    "category": "Scripture, Tradition & Church",
+    "question": "Why do Catholics follow Sacred Tradition as well as the Bible instead of Sola Scriptura?",
+    "answer": "Nowhere does the Bible teach Sola Scriptura ('Scripture alone'). On the contrary, St. Paul commands Christians to 'stand firm and hold fast to the traditions you were taught, either by an oral statement or by a letter of ours' (2 Thessalonians 2:15), and calls the Church—not a book—'the pillar and foundation of truth' (1 Timothy 3:15). Sacred Scripture and Sacred Tradition flow from the same divine source, interpreted authentically by the Magisterium (the teaching office of the bishops in union with the Pope).",
+    "references": "CCC 80–86; 2 Thessalonians 2:15; 1 Timothy 3:15; 2 Timothy 2:2",
+    "tags": "sola scriptura bible alone tradition magisterium scripture"
+  },
+  {
+    "id": "bible_books",
+    "category": "Scripture, Tradition & Church",
+    "question": "Why does the Catholic Bible have 73 books instead of 66?",
+    "answer": "The Catholic Old Testament contains 46 books (73 total) because Jesus, the Apostles, and the early Church used the Greek Septuagint translation of the Old Testament, which included the seven Deuterocanonical books (Tobit, Judith, Wisdom, Sirach, Baruch, 1 & 2 Maccabees, and parts of Esther and Daniel). In fact, most Old Testament quotes in the New Testament come from the Septuagint. Those seven books were removed by Protestant reformers in the 16th century.",
+    "references": "CCC 120, 138; Councils of Hippo (393) and Carthage (397)",
+    "tags": "73 books 66 apocrypha deuterocanonical catholic bible septuagint"
+  },
+  {
+    "id": "pope_peter",
+    "category": "Scripture, Tradition & Church",
+    "question": "Where is the Pope in the Bible and what is Papal Infallibility?",
+    "answer": "In Matthew 16:18–19, Jesus renames Simon to Peter ('Rock') and promises, 'Upon this rock I will build my Church... I will give you the keys to the kingdom of heaven,' echoing Isaiah 22:22 where keys signify royal stewardship. In John 21:15–17, Jesus charges Peter to 'feed my sheep.' Papal Infallibility does NOT mean the Pope is sinless or always right in daily opinions; it means that when the Pope speaks solemnly ex cathedra as universal pastor to define a doctrine of faith or morals, the Holy Spirit preserves him from teaching error.",
+    "references": "Matthew 16:18–19; Luke 22:31–32; John 21:15–17; Isaiah 22:22; CCC 880–892",
+    "tags": "pope papacy peter rock keys infallibility ex cathedra"
+  },
+  {
+    "id": "salvation_faith_works",
+    "category": "Salvation, Sin & Last Things",
+    "question": "Are Catholics saved by faith alone or by faith and works?",
+    "answer": "Catholics believe we are saved entirely by God's grace through faith working in love (Galatians 5:6). Good works never 'earn' or 'buy' initial salvation, which is a pure gift. Yet St. James explicitly writes, 'A person is justified by works and not by faith alone' (James 2:24)—because living faith naturally bears fruit in love, obedience, and charity, and without love faith is dead (1 Corinthians 13:2; Matthew 25:31–46).",
+    "references": "CCC 1987–2011; Ephesians 2:8–10; Galatians 5:6; James 2:14–26",
+    "tags": "salvation saved faith alone works grace james 2 ephesians 2"
+  },
+  {
+    "id": "purgatory_explained",
+    "category": "Salvation, Sin & Last Things",
+    "question": "What is Purgatory and is it in the Bible?",
+    "answer": "Purgatory is the final purification after death for those who die in God's friendship and are assured of heaven, yet still have lingering attachments to sin or imperfect love that must be purified—because 'nothing unclean will enter heaven' (Revelation 21:27). In 2 Maccabees 12:44–46, Judas Maccabeus prays and offers sacrifice for the dead so they may be freed from sin, and in 1 Corinthians 3:13–15 St. Paul describes a person being saved 'yet so as through fire.'",
+    "references": "CCC 1030–1032; 2 Maccabees 12:44–46; 1 Corinthians 3:13–15; Matthew 12:32; Revelation 21:27",
+    "tags": "purgatory pray for dead souls fire purification"
+  },
+  {
+    "id": "mortal_venial_sin",
+    "category": "Salvation, Sin & Last Things",
+    "question": "What is the difference between mortal sin and venial sin?",
+    "answer": "Scripture distinguishes between sin that leads to spiritual death and sin that does not (1 John 5:16–17). Venial sin wounds charity in the soul but does not sever our friendship with God. Mortal sin destroys sanctifying grace and requires Confession before receiving Communion. Three conditions must ALL be met for a sin to be mortal: (1) grave matter, (2) full knowledge, and (3) deliberate consent.",
+    "references": "CCC 1854–1864; 1 John 5:16–17",
+    "tags": "mortal sin venial sin grave matter knowledge consent"
+  },
+  {
+    "id": "indulgences_explained",
+    "category": "Salvation, Sin & Last Things",
+    "question": "What is an indulgence? Can you buy forgiveness?",
+    "answer": "An indulgence CANNOT forgive sins (only Christ does that, ordinarily in Confession) and CANNOT be bought—selling indulgences was strictly abolished by the Council of Trent. Even after sin is forgiven, temporal consequences and unhealthy attachments remain (like pulling a nail out of wood leaves a hole). An indulgence is the Church's prayerful remission of that temporal purification for a repentant believer who performs a prescribed good work (such as praying the Rosary in a church or family, reading Scripture for 30 minutes, or Eucharistic adoration).",
+    "references": "CCC 1471–1479; Enchiridion of Indulgences",
+    "tags": "indulgence plenary partial buy forgiveness martin luther"
+  },
+  {
+    "id": "statues_images",
+    "category": "Scripture, Tradition & Church",
+    "question": "Why do Catholics have statues and crucifixes if Exodus 20 forbids graven images?",
+    "answer": "Exodus 20 forbids making idols to worship as gods—yet God Himself immediately commanded Moses to craft golden cherubim statues on the Ark of the Covenant (Exodus 25:18–22) and a bronze serpent (Numbers 21:8–9). Catholics do not pray to wood or plaster; statues and crucifixes serve as visual reminders—like family photographs—that lift our minds to Christ crucified, His Mother, and the saints.",
+    "references": "CCC 1159–1162, 2129–2132; Exodus 25:18–22; Numbers 21:8–9; Colossians 1:15",
+    "tags": "statues idols crucifix images graven exodus 20"
+  },
+  {
+    "id": "sign_of_cross",
+    "category": "Prayer & Christian Life",
+    "question": "Why do Catholics make the Sign of the Cross?",
+    "answer": "Making the Sign of the Cross ('In the name of the Father, and of the Son, and of the Holy Spirit. Amen.') is a brief profession of faith in the two central mysteries of Christianity: the Holy Trinity and Christ's saving Cross. Early Christians like Tertullian wrote around AD 200 of signing their foreheads with the cross at every activity.",
+    "references": "CCC 1235, 2157; Matthew 28:19; Galatians 6:14",
+    "tags": "sign of the cross trinity gesture forehead"
+  },
+  {
+    "id": "holy_water",
+    "category": "Prayer & Christian Life",
+    "question": "What is Holy Water and why do Catholics bless themselves with it?",
+    "answer": "Holy water is a sacramental—water blessed by a priest or deacon—used as a reminder of our Baptism, when we died to sin and rose in Christ. Blessing ourselves with holy water upon entering a church renews our baptismal promises and asks God's protection from evil.",
+    "references": "CCC 1667–1670",
+    "tags": "holy water sacramental church entrance baptism"
+  },
+  {
+    "id": "syro_malabar_rite",
+    "category": "Syro-Malabar & Eastern Catholics",
+    "question": "What is the Syro-Malabar Catholic Church?",
+    "answer": "The Syro-Malabar Church is one of the 23 Eastern Catholic Churches in full communion with the Pope, tracing its apostolic roots in Kerala, India directly to St. Thomas the Apostle (Mar Thoma) in AD 52. It celebrates the East Syriac liturgy (the Holy Qurbana of Saints Addai and Mari) and shares the full Catholic faith while preserving its ancient Indian-Syriac heritage, calendar, fasts, and devotions.",
+    "references": "CCC 1200–1203; Orientalium Ecclesiarum; Syro-Malabar Particular Law",
+    "tags": "syro malabar kerala st thomas qurbana eastern catholic rite"
+  },
+  {
+    "id": "syro_malabar_calendar",
+    "category": "Syro-Malabar & Eastern Catholics",
+    "question": "What are the liturgical seasons in the Syro-Malabar calendar?",
+    "answer": "The Syro-Malabar liturgical year is structured around nine distinct seasons (weeks of Savra/Annunciation, Epiphany/Denha, Great Fast/Sawma Ramba, Resurrection/Qyamta, Apostles/Slihe, Summer/Qaita, Elijah-Cross-Moses, and Dedication of the Church/Qudas Edta), plus traditional fasts such as the 50-day Lent, 25-day Advent (Subbara), and the 15-day Dormition fast (Ettunoyambu / Shoonoyo).",
+    "references": "Syro-Malabar Liturgical Calendar; Liturgical Year of the East Syriac Tradition",
+    "tags": "syro malabar calendar seasons denha subbara sawma ramba qyamta fast"
+  },
+  {
+    "id": "trinity_explained",
+    "category": "Creed & Core Doctrine",
+    "question": "How can God be three Persons in one God (the Holy Trinity)?",
+    "answer": "The Trinity is the central mystery of Christian faith: there is only ONE God (one divine nature/essence), who exists eternally as three distinct Persons—Father, Son, and Holy Spirit. Each Person is fully and equally God, distinct only in their loving relationships (the Father begets the Son, and the Spirit proceeds from the Father and the Son), never three separate gods.",
+    "references": "CCC 232–267; Matthew 28:19; John 1:1–14; 2 Corinthians 13:13",
+    "tags": "trinity three persons one god father son holy spirit"
+  },
+  {
+    "id": "prayer_how",
+    "category": "Prayer & Christian Life",
+    "question": "How does the Catholic Church teach us to pray?",
+    "answer": "Prayer is raising one's mind and heart to God. The Church identifies three main expressions of prayer: Vocal prayer (like the Our Father or Rosary), Meditation (reflecting thoughtfully on Scripture or mysteries), and Contemplation (quiet, loving resting in God's presence). Prayer covers adoration, contrition, thanksgiving, and supplication (ACTS).",
+    "references": "CCC 2558–2565, 2699–2724; Luke 11:1–13",
+    "tags": "how to pray meditation contemplation vocal prayer acts"
+  },
+  {
+    "id": "lent_fasting",
+    "category": "Prayer & Christian Life",
+    "question": "Why do Catholics fast and abstain from meat during Lent and on Fridays?",
+    "answer": "Fasting, prayer, and almsgiving (Matthew 6:1–18) train the soul to put God above bodily appetites and unite our small sacrifices with Christ's 40 days in the desert and His Passion. Fridays commemorate the day Jesus died on the Cross; Ash Wednesday and Good Friday are obligatory days of fasting and abstinence in the Latin rite, while Eastern Churches observe traditional fasts like the Great Fast.",
+    "references": "CCC 1434, 1438, 2043; Matthew 6:1–18; Mark 2:20",
+    "tags": "lent fasting abstinence meat friday ash wednesday good friday"
+  },
+  {
+    "id": "scrupulosity_trust",
+    "category": "Prayer & Christian Life",
+    "question": "What if I forget a bead or get distracted while praying the Rosary?",
+    "answer": "Distractions happen to everyone, even saints! St. Thérèse of Lisieux admitted struggling with distractions during the Rosary and offered them humbly to Jesus. Don't worry or restart out of anxiety—gently bring your attention back to the mystery and trust in God's mercy, who sees the sincerity of your heart.",
+    "references": "CCC 2729–2733; Story of a Soul (St. Thérèse of Lisieux)",
+    "tags": "distracted forget bead count scrupulosity rosary mistake"
+  },
+  {
+    "id": "heaven_hell",
+    "category": "Salvation, Sin & Last Things",
+    "question": "What does the Catholic Church teach about Heaven and Hell?",
+    "answer": "Heaven is eternal life in full communion and joy with the Holy Trinity, Mary, the angels, and all the saints—seeing God face to face (Beatific Vision). Hell is eternal separation from God, freely chosen by anyone who dies in unrepented mortal sin, rejecting God's mercy to the end. God desires everyone to be saved (1 Timothy 2:4), yet respects human freedom.",
+    "references": "CCC 1023–1037; Matthew 25:31–46; 1 Corinthians 13:12; 1 Timothy 2:4",
+    "tags": "heaven hell beatific vision eternal life judgment"
+  },
+  {
+    "id": "guardian_angels",
+    "category": "Creed & Core Doctrine",
+    "question": "Does everyone have a Guardian Angel?",
+    "answer": "Yes. From birth until death, human life is surrounded by the watchful care and intercession of angels. As the Catechism quotes St. Basil, 'Beside each believer stands an angel as protector and shepherd leading him to life,' reflecting Jesus' words in Matthew 18:10 that little ones' angels always behold the face of the Father in heaven.",
+    "references": "CCC 334–336; Matthew 18:10; Psalm 91:11; Exodus 23:20",
+    "tags": "guardian angels protector michael"
+  },
+  {
+    "id": "divine_mercy",
+    "category": "Prayer & Christian Life",
+    "question": "What is the Divine Mercy Chaplet?",
+    "answer": "Revealed through St. Faustina Kowalska in the 1930s, the Divine Mercy Chaplet is prayed on standard Rosary beads (especially at 3:00 p.m., the Hour of Mercy). It offers the Eternal Father 'the Body and Blood, Soul and Divinity' of Jesus Christ in atonement for our sins and those of the whole world, trusting in His boundless mercy ('Jesus, I trust in You').",
+    "references": "Diary of St. Maria Faustina Kowalska; CCC 1996, 2671",
+    "tags": "divine mercy chaplet faustina 3pm jesus i trust in you"
+  },
+  {
+    "id": "apostolic_succession",
+    "category": "Scripture, Tradition & Church",
+    "question": "What is Apostolic Succession?",
+    "answer": "Apostolic Succession is the unbroken line of bishops stretching from Jesus' Twelve Apostles down to the Catholic bishops today through the laying on of hands (2 Timothy 1:6; Titus 1:5). Through it, the Church preserves the fullness of the Apostles' teaching, sacramental authority, and unity across every generation.",
+    "references": "CCC 77, 861–862, 1555–1556; Acts 1:20–26; 2 Timothy 1:6, 2:2",
+    "tags": "apostolic succession bishops ordination apostles unbroken line"
+  },
+  {
+    "id": "suffering_meaning",
+    "category": "Prayer & Christian Life",
+    "question": "Why does God allow suffering and why do Catholics 'offer it up'?",
+    "answer": "God did not create evil or suffering, nor does He delight in pain; yet He enters our suffering through Jesus' Cross and brings greater good from it. When Catholics 'offer up' illness, work, or sorrow, we unite our trials to Christ's sacrifice—just as St. Paul wrote, 'In my flesh I complete what is lacking in Christ's afflictions for the sake of his body, the Church' (Colossians 1:24).",
+    "references": "CCC 309–314, 1505, 1521; Colossians 1:24; Romans 8:28",
+    "tags": "suffering problem of evil pain offer it up cross"
+  },
+  {
+    "id": "creed_meaning",
+    "category": "Creed & Core Doctrine",
+    "question": "What is the Apostles' Creed and why is it prayed at the start of the Rosary?",
+    "answer": "The Apostles' Creed is the ancient summary of the Apostles' faith, structured around the Trinity—Father (Creator), Son (Savior), and Holy Spirit (Sanctifier, Church, Resurrection). Praying it on the crucifix at the start of the Rosary grounds our meditation in the true Christian faith.",
+    "references": "CCC 185–197",
+    "tags": "apostles creed belief crucifix opening prayer"
+  },
+  {
+    "id": "catholic_meaning",
+    "category": "Scripture, Tradition & Church",
+    "question": "What does the word 'Catholic' mean?",
+    "answer": "The Greek word 'katholikos' means 'universal' or 'according to the whole.' First used in Christian writing by St. Ignatius of Antioch around AD 107, it signifies that the Church holds the wholeness of Christ's teaching and is sent to all peoples and nations (Matthew 28:19).",
+    "references": "CCC 830–831; Matthew 28:19; Ignatius of Antioch, Letter to the Smyrnaeans 8",
+    "tags": "catholic meaning universal church ignatius"
+  }
+]

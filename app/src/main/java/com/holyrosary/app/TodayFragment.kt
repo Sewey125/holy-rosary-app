@@ -147,6 +147,7 @@ class TodayFragment : Fragment(R.layout.fragment_today) {
         }
 
         view.findViewById<TextView>(R.id.recordHeader).text = ui.prayerRecord
+        RosaryResumeCard.bind(view, lang)
         PrayerRecordCard.bind(view, lang)
 
         view.findViewById<TextView>(R.id.sourceNote).text =
@@ -202,7 +203,10 @@ class TodayFragment : Fragment(R.layout.fragment_today) {
 
     override fun onResume() {
         super.onResume()
-        view?.let { PrayerRecordCard.bind(it, lang) } // a Rosary may have just been finished
+        view?.let {
+            RosaryResumeCard.bind(it, lang)
+            PrayerRecordCard.bind(it, lang) // a Rosary may have just been finished
+        }
     }
 
     override fun onPause() {

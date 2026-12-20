@@ -27,6 +27,19 @@ jobs:
       with:
         gradle-version: '8.0'
 
+    - name: Cache Sherpa-ONNX Android AAR
+      id: sherpa-cache
+      uses: actions/cache@v4
+      with:
+        path: app/libs/sherpa-onnx-2.0.4.aar
+        key: sherpa-onnx-2.0.4-aar
+
+    - name: Download Sherpa-ONNX Android AAR
+      if: steps.sherpa-cache.outputs.cache-hit != 'true'
+      run: |
+        mkdir -p app/libs
+        curl -sSL -o app/libs/sherpa-onnx-2.0.4.aar https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.4/sherpa-onnx-2.0.4.aar
+
     - name: Cache Vosk speech model
       id: vosk-cache
       uses: actions/cache@v4
@@ -89,6 +102,19 @@ jobs:
       uses: gradle/actions/setup-gradle@v4
       with:
         gradle-version: '8.0'
+
+    - name: Cache Sherpa-ONNX Android AAR
+      id: sherpa-cache
+      uses: actions/cache@v4
+      with:
+        path: app/libs/sherpa-onnx-2.0.4.aar
+        key: sherpa-onnx-2.0.4-aar
+
+    - name: Download Sherpa-ONNX Android AAR
+      if: steps.sherpa-cache.outputs.cache-hit != 'true'
+      run: |
+        mkdir -p app/libs
+        curl -sSL -o app/libs/sherpa-onnx-2.0.4.aar https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.4/sherpa-onnx-2.0.4.aar
 
     - name: Cache Vosk speech model
       id: vosk-cache

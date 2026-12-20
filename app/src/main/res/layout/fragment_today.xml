@@ -106,6 +106,14 @@
 
         <include layout="@layout/view_cross_divider" />
 
+        <include
+            layout="@layout/view_resume_rosary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="20dp"
+            android:layout_marginEnd="20dp"
+            android:layout_marginBottom="10dp" />
+
         <!-- Daily Mass Readings -->
         <LinearLayout style="@style/Rosary.SectionRow">
             <TextView android:id="@+id/readingsHeader" style="@style/Rosary.SectionTitle" android:drawableStart="@drawable/ic_bible" />

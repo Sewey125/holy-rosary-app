@@ -33,6 +33,7 @@ class PrayerActivity : AppCompatActivity(), VoiceListener.Callback {
     private lateinit var lang: Lang
     private lateinit var ui: UiText
     private var hailMarysPerDecade = RosarySequence.STANDARD
+    private var skipOpening = false
     /** Sets already prayed in this sitting (so "another day's mysteries" offers the rest). */
     private lateinit var prayedSets: ArrayList<String>
     private lateinit var steps: List<RosaryStep>
@@ -43,6 +44,7 @@ class PrayerActivity : AppCompatActivity(), VoiceListener.Callback {
     private lateinit var voice: PrayerListener
     /** The user turned listening on (kept while the app is paused). */
     private var voiceWanted = false
+    private var mlFallbackChosen = false
 
     private lateinit var stageText: TextView
     private lateinit var mysteryTitle: TextView
@@ -83,16 +85,19 @@ class PrayerActivity : AppCompatActivity(), VoiceListener.Callback {
         lang = Lang.values().firstOrNull { it.name == intent.getStringExtra(EXTRA_LANG) } ?: Lang.EN
         ui = Ui.of(lang)
         hailMarysPerDecade = intent.getIntExtra(EXTRA_PER_DECADE, RosarySequence.STANDARD)
+        skipOpening = intent.getBooleanExtra(EXTRA_SKIP_OPENING, false)
         prayedSets = intent.getStringArrayListExtra(EXTRA_PRAYED) ?: arrayListOf()
         steps = RosarySequence.build(
             set, lang, hailMarysPerDecade,
-            includeOpening = !intent.getBooleanExtra(EXTRA_SKIP_OPENING, false),
+            includeOpening = !skipOpening,
         )
-        index = (savedInstanceState?.getInt(KEY_INDEX) ?: 0).coerceIn(0, steps.lastIndex)
+        val resumeIndex = intent.getIntExtra(EXTRA_RESUME_INDEX, -1)
+        index = (savedInstanceState?.getInt(KEY_INDEX) ?: if (resumeIndex >= 0) resumeIndex else 0)
+            .coerceIn(0, steps.lastIndex)
         voiceWanted = savedInstanceState?.getBoolean(KEY_VOICE) ?: false
         matcher = PrayerMatcher(steps)
-        // English: Vosk, fully offline. Malayalam: the phone's speech recognition (Vosk has no Malayalam).
-        voice = if (lang == Lang.ML) AndroidSpeechListener(this, lang.speechTag, this) else VoiceListener(this, this)
+        // English: Vosk, fully offline. Malayalam: AI4Bharat IndicConformer (sherpa-onnx) when downloaded, or Google SpeechRecognizer fallback.
+        voice = createVoiceListener()
 
         stageText = findViewById(R.id.stageText)
         mysteryTitle = findViewById(R.id.mysteryTitle)
@@ -122,6 +127,7 @@ class PrayerActivity : AppCompatActivity(), VoiceListener.Callback {
             matcher.skipHeard()
             if (index > 0) {
                 index--
+                autosave()
                 render()
             }
         }
@@ -142,6 +148,7 @@ class PrayerActivity : AppCompatActivity(), VoiceListener.Callback {
 
     override fun onPause() {
         super.onPause()
+        autosave()
         voice.stop() // never listen in the background; resumes in onResume
     }
 
@@ -163,6 +170,12 @@ class PrayerActivity : AppCompatActivity(), VoiceListener.Callback {
         ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) ==
             PackageManager.PERMISSION_GRANTED
 
+    private fun createVoiceListener(): PrayerListener = when {
+        lang != Lang.ML -> VoiceListener(this, this)
+        ModelManager.isMalayalamVoiceReady(this) -> SherpaMalayalamListener(this, this)
+        else -> AndroidSpeechListener(this, lang.speechTag, this)
+    }
+
     private fun toggleVoice() {
         if (voiceWanted) {
             voiceWanted = false
@@ -170,13 +183,74 @@ class PrayerActivity : AppCompatActivity(), VoiceListener.Callback {
             heardText.visibility = View.GONE
             updateMicButton()
         } else if (hasMicPermission()) {
-            startVoice()
+            beginVoiceOrPromptMl()
         } else {
             micPermission.launch(Manifest.permission.RECORD_AUDIO)
         }
     }
 
+    private fun beginVoiceOrPromptMl() {
+        if (lang == Lang.ML && !ModelManager.isMalayalamVoiceReady(this) && !mlFallbackChosen) {
+            MaterialAlertDialogBuilder(this)
+                .setTitle(ui.mlVoicePromptTitle)
+                .setMessage(ui.mlVoicePromptBody)
+                .setPositiveButton(ui.downloadOffline) { _, _ -> downloadMlModelAndListen() }
+                .setNeutralButton(ui.useGoogleVoice) { _, _ ->
+                    mlFallbackChosen = true
+                    startVoice()
+                }
+                .setNegativeButton(ui.cancel, null)
+                .show()
+            return
+        }
+        startVoice()
+    }
+
+    private fun downloadMlModelAndListen() {
+        val cancelFlag = java.util.concurrent.atomic.AtomicBoolean(false)
+        val progressBar = com.google.android.material.progressindicator.LinearProgressIndicator(this).apply {
+            isIndeterminate = true
+            setPadding(48, 32, 48, 16)
+        }
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setTitle(ui.mlVoicePromptTitle)
+            .setMessage(ui.downloading)
+            .setView(progressBar)
+            .setCancelable(false)
+            .setNegativeButton(ui.cancel) { _, _ -> cancelFlag.set(true) }
+            .show()
+
+        ModelManager.downloadMalayalamVoice(
+            context = this,
+            cancelFlag = cancelFlag,
+            onProgress = { pct ->
+                if (!isFinishing && !isDestroyed) {
+                    progressBar.isIndeterminate = false
+                    progressBar.progress = pct
+                    dialog.setMessage("${ui.downloading} $pct%")
+                }
+            },
+            onComplete = { result ->
+                if (isFinishing || isDestroyed) return@downloadMalayalamVoice
+                dialog.dismiss()
+                result.onSuccess {
+                    voice.stop()
+                    voice = createVoiceListener()
+                    startVoice()
+                }.onFailure {
+                    if (!cancelFlag.get()) {
+                        Toast.makeText(this, ui.downloadFailed, Toast.LENGTH_LONG).show()
+                    }
+                }
+            },
+        )
+    }
+
     private fun startVoice() {
+        if (lang == Lang.ML && ModelManager.isMalayalamVoiceReady(this) && voice is AndroidSpeechListener) {
+            voice.stop()
+            voice = SherpaMalayalamListener(this, this)
+        }
         voiceWanted = true
         heardText.visibility = View.VISIBLE
         if (!voice.isListening) heardText.text = ui.preparingVoice
@@ -214,12 +288,29 @@ class PrayerActivity : AppCompatActivity(), VoiceListener.Callback {
             return
         }
         index++
+        autosave()
         render()
         when {
             finished.completesDecade -> onDecadeHailMarysDone(finished)
             // Akhanda Japamala: a short buzz at every 10 on the way to 50.
             finished.hailMaryTotal > RosarySequence.STANDARD && finished.hailMaryNumber % 10 == 0 -> tick()
         }
+    }
+
+    private fun autosave() {
+        if (completed) return
+        RosaryProgress.save(
+            this,
+            SavedRosary(
+                set = set,
+                lang = lang,
+                hailMarysPerDecade = hailMarysPerDecade,
+                skipOpening = skipOpening,
+                prayedSets = prayedSets.toList(),
+                stepIndex = index,
+                updatedAt = System.currentTimeMillis(),
+            ),
+        )
     }
 
     private fun render() {
@@ -279,6 +370,7 @@ class PrayerActivity : AppCompatActivity(), VoiceListener.Callback {
 
     private fun onRosaryComplete() {
         completed = true
+        RosaryProgress.clear(this)
         PrayerLog.record(this, set, steps.count { it.kind == PrayerKind.HAIL_MARY })
         voiceWanted = false
         voice.stop()
@@ -319,15 +411,21 @@ class PrayerActivity : AppCompatActivity(), VoiceListener.Callback {
     }
 
     private fun confirmExit() {
-        if (index == 0) {
+        if (index == 0 && !skipOpening) {
+            RosaryProgress.clear(this)
             finish()
             return
         }
+        autosave()
         MaterialAlertDialogBuilder(this)
             .setTitle(ui.endTitle)
             .setMessage(ui.endMessage)
             .setPositiveButton(ui.endConfirm) { _, _ -> finish() }
             .setNegativeButton(ui.keepPraying, null)
+            .setNeutralButton(ui.discard) { _, _ ->
+                RosaryProgress.clear(this)
+                finish()
+            }
             .show()
     }
 
@@ -367,6 +465,7 @@ class PrayerActivity : AppCompatActivity(), VoiceListener.Callback {
         const val EXTRA_PER_DECADE = "hail_marys_per_decade"
         const val EXTRA_SKIP_OPENING = "skip_opening"
         const val EXTRA_PRAYED = "prayed_sets"
+        const val EXTRA_RESUME_INDEX = "resume_index"
 
         fun intent(
             context: Context,
@@ -375,12 +474,14 @@ class PrayerActivity : AppCompatActivity(), VoiceListener.Callback {
             hailMarysPerDecade: Int = RosarySequence.STANDARD,
             skipOpening: Boolean = false,
             prayed: ArrayList<String> = arrayListOf(),
+            resumeIndex: Int = -1,
         ): Intent = Intent(context, PrayerActivity::class.java)
             .putExtra(EXTRA_SET, set.name)
             .putExtra(EXTRA_LANG, lang.name)
             .putExtra(EXTRA_PER_DECADE, hailMarysPerDecade)
             .putExtra(EXTRA_SKIP_OPENING, skipOpening)
             .putStringArrayListExtra(EXTRA_PRAYED, prayed)
+            .putExtra(EXTRA_RESUME_INDEX, resumeIndex)
 
         private const val KEY_INDEX = "step_index"
         private const val KEY_VOICE = "voice_on"

@@ -41,6 +41,7 @@ class RosaryAppTest {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         Settings.clear(context)
         PrayerLog.clear(context)
+        RosaryProgress.clear(context)
         SeasonTheme.overrideColor = null
     }
 
@@ -417,6 +418,36 @@ class RosaryAppTest {
             // Tapping Next still works with voice off
             next()
             onView(withId(R.id.prayerName)).check(matches(withText("Apostles' Creed")))
+        }
+    }
+
+    @Test
+    fun autosaveAndResumeRestoresPrayerPlace() {
+        val intent = Intent(ApplicationProvider.getApplicationContext(), PrayerActivity::class.java)
+            .putExtra(PrayerActivity.EXTRA_SET, MysterySet.JOYFUL.name)
+        ActivityScenario.launch<PrayerActivity>(intent).use {
+            nextTimes(3) // Sign of Cross, Creed, Our Father -> Hail Mary 1 of 3
+            onView(withId(R.id.counterText)).check(matches(withText("Hail Mary 1 of 3")))
+            onView(withId(R.id.closeButton)).perform(click())
+            onView(withText("End")).inRoot(isDialog()).perform(click())
+        }
+
+        ActivityScenario.launch(MainActivity::class.java).use {
+            openTab(R.id.nav_rosary)
+            onView(withId(R.id.resumeCard)).perform(scrollTo()).check(matches(isDisplayed()))
+            onView(withId(R.id.resumeButton)).perform(scrollTo(), click())
+            onView(withId(R.id.counterText)).check(matches(withText("Hail Mary 1 of 3")))
+        }
+    }
+
+    @Test
+    fun askTabSearchesCatholicKnowledgeBase() {
+        ActivityScenario.launch(MainActivity::class.java).use {
+            openTab(R.id.nav_ask)
+            onView(withId(R.id.askTitle)).check(matches(withText("Ask about Catholicism")))
+            onView(withText("Why do Catholics pray the Rosary?")).perform(click())
+            onView(withId(R.id.sourcesHeader)).perform(scrollTo()).check(matches(isDisplayed()))
+            onView(withId(R.id.sourcesList)).check(matches(isDisplayed()))
         }
     }
 }
