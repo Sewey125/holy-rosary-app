@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- East Syriac pointed-arch trim in teakwood and altar gold -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="36dp"
+    android:viewportWidth="320"
+    android:viewportHeight="36">
+    <path
+        android:fillColor="#FF6E4726"
+        android:pathData="M0,0H320V28C260,28 210,16 160,4C110,16 60,28 0,28Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFD4B254"
+        android:strokeWidth="1.8"
+        android:pathData="M0,28C60,28 110,16 160,4C210,16 260,28 320,28" />
+    <path
+        android:fillColor="#FFC9A227"
+        android:pathData="M158.8,6h2.4v7h-2.4z M156.5,8.3h7v2.4h-7z" />
+</vector>

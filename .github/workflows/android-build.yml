@@ -95,9 +95,10 @@ jobs:
       if: github.event_name == 'push' && github.ref == 'refs/heads/main'
       uses: softprops/action-gh-release@v2
       with:
-        tag_name: v1.7
-        name: Holy Rosary v1.7
+        tag_name: v1.8
+        name: Holy Rosary v1.8
         body: |
+          - Syro-Malabar Catholic Church sanctuary design (Mar Thoma Sleeha, East Syriac arches, teakwood & altar gold beads)
           - Autosave and resume Rosary progress
           - Built-in offline Malayalam speech recognition (AI4Bharat IndicConformer via Sherpa-ONNX)
         files: |

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mar Thoma Sleeha (St. Thomas Cross): dove above, budded arms, lotus base -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Descending Dove -->
+    <path
+        android:fillColor="#FFC9A227"
+        android:pathData="M24,4c-2.2,2 -5.5,2.5 -8,1.5c1.5,2.2 4,3.4 6.5,3.5L24,12l1.5,-3c2.5,-0.1 5,-1.3 6.5,-3.5C29.5,6.5 26.2,6 24,4z" />
+    <!-- Cross shaft & arms -->
+    <path
+        android:fillColor="#FFC9A227"
+        android:strokeColor="#FF8A6515"
+        android:strokeWidth="0.7"
+        android:pathData="M22.2,13.5h3.6v9.2h9.2v3.6h-9.2v11h-3.6v-11h-9.2v-3.6h9.2z" />
+    <!-- Budded finials on the four ends -->
+    <path
+        android:fillColor="#FFC9A227"
+        android:strokeColor="#FF8A6515"
+        android:strokeWidth="0.6"
+        android:pathData="M24,11.5a2.2,2.2 0 1,1 0,4.4a2.2,2.2 0 1,1 0,-4.4z M11,22.3a2.2,2.2 0 1,1 0,4.4a2.2,2.2 0 1,1 0,-4.4z M37,22.3a2.2,2.2 0 1,1 0,4.4a2.2,2.2 0 1,1 0,-4.4z" />
+    <!-- Three-stepped lotus petal base -->
+    <path
+        android:fillColor="#FFB08620"
+        android:strokeColor="#FF7A5610"
+        android:strokeWidth="0.6"
+        android:pathData="M14,42c2,-3.5 5.8,-5.5 10,-5.5s8,2 10,5.5H14z" />
+    <path
+        android:fillColor="#FFD4B254"
+        android:strokeColor="#FF7A5610"
+        android:strokeWidth="0.6"
+        android:pathData="M18,42c1.5,-2.5 3.6,-3.8 6,-3.8s4.5,1.3 6,3.8H18z" />
+    <path
+        android:fillColor="#FF6E4726"
+        android:pathData="M11,42h26v2.2H11z" />
+</vector>

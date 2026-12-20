@@ -123,8 +123,8 @@ class RosaryView @JvmOverloads constructor(
     private val shaders = HashMap<Int, Shader>()
 
     private val gold = intArrayOf(Color.parseColor("#FFF6CF"), Color.parseColor("#E5BC4E"), Color.parseColor("#94701E"))
-    private val blueSmall = intArrayOf(Color.parseColor("#7C9BD0"), Color.parseColor("#2E5090"), Color.parseColor("#132650"))
-    private val blueLarge = intArrayOf(Color.parseColor("#6A88C0"), Color.parseColor("#1F3A68"), Color.parseColor("#0C1A36"))
+    private val blueSmall = intArrayOf(Color.parseColor("#9C6B43"), Color.parseColor("#6E4726"), Color.parseColor("#3E2411"))
+    private val blueLarge = intArrayOf(Color.parseColor("#8C5936"), Color.parseColor("#5B361C"), Color.parseColor("#2F190B"))
     private val bronze = intArrayOf(Color.parseColor("#D9C79A"), Color.parseColor("#A08850"), Color.parseColor("#5E4C26"))
 
     /** Shows how far the Rosary has got: [step] is the prayer being said now. */
@@ -300,7 +300,7 @@ class RosaryView @JvmOverloads constructor(
         beadPaint.shader = shader(i, bead, state, if (state == State.UPCOMING) bronze else gold)
         canvas.drawOval(rim, beadPaint)
         beadPaint.shader = null
-        beadPaint.color = Color.parseColor("#1F3A68")
+        beadPaint.color = Color.parseColor("#7A1621")
         rim.inset(bead.r * 0.25f, bead.r * 0.3f)
         canvas.drawOval(rim, beadPaint)
         linePaint.color = Color.parseColor("#F3E7C0")

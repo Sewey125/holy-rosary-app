@@ -15,4 +15,9 @@
     <color name="rosary_gold_dark">#9A7420</color>
     <!-- The red of a missal's rubrics -->
     <color name="rubric">#FF8E1B22</color>
+    <!-- Syro-Malabar sanctuary palette -->
+    <color name="sanctuary_crimson">#FF7A1621</color>
+    <color name="sanctuary_teak">#FF6E4726</color>
+    <color name="sanctuary_ivory">#FFFBF7EE</color>
+    <color name="sanctuary_gold_border">#FFD4B254</color>
 </resources>

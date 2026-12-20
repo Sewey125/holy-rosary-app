@@ -22,12 +22,12 @@
         android:background="@drawable/bg_bead_prayed" />
 
     <ImageView
-        android:layout_width="22dp"
-        android:layout_height="22dp"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
         android:layout_marginStart="8dp"
         android:layout_marginEnd="8dp"
         android:importantForAccessibility="no"
-        android:src="@drawable/ic_cross_ornate" />
+        android:src="@drawable/ic_mar_thoma_cross" />
 
     <View
         android:layout_width="6dp"

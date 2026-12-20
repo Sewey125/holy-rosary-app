@@ -21,6 +21,16 @@ object RosaryResumeCard {
         root.findViewById<TextView>(R.id.resumeSet).text = saved.set.displayName(lang)
         root.findViewById<TextView>(R.id.resumeDetail).text = RosaryProgress.describe(saved, lang)
 
+        val steps = RosarySequence.build(
+            saved.set,
+            lang,
+            saved.hailMarysPerDecade,
+            includeOpening = !saved.skipOpening,
+        )
+        val pct = (((saved.stepIndex + 1) * 100) / steps.size.coerceAtLeast(1)).coerceIn(1, 100)
+        root.findViewById<com.google.android.material.progressindicator.LinearProgressIndicator>(R.id.resumeProgress)
+            ?.setProgressCompat(pct, false)
+
         root.findViewById<Button>(R.id.resumeButton).apply {
             text = ui.resumeRosary
             setOnClickListener {
