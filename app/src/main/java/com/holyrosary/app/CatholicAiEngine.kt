@@ -21,7 +21,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 object CatholicAiEngine {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val mainHandler = Handler(Looper.getMainLooper())
+    private val mainHandler by lazy { Handler(Looper.getMainLooper()) }
     private val llama by lazy { LlamaAndroid().apply { setContextLimit(1) } }
 
     @Volatile
