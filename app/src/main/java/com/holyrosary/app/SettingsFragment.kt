@@ -71,36 +71,35 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
         val context = requireContext()
         view.findViewById<TextView>(R.id.modelsLabel).text = ui.modelsSection
         view.findViewById<TextView>(R.id.mlModelTitle).text = ui.mlVoiceTitle
-        view.findViewById<TextView>(R.id.aiModelTitle).text = ui.catholicAiTitle
 
         val mlStatus = view.findViewById<TextView>(R.id.mlModelStatus)
         val mlProgress = view.findViewById<com.google.android.material.progressindicator.LinearProgressIndicator>(R.id.mlModelProgress)
         val mlButton = view.findViewById<android.widget.Button>(R.id.mlModelButton)
 
-        val aiStatus = view.findViewById<TextView>(R.id.aiModelStatus)
-        val aiProgress = view.findViewById<com.google.android.material.progressindicator.LinearProgressIndicator>(R.id.aiModelProgress)
-        val aiButton = view.findViewById<android.widget.Button>(R.id.aiModelButton)
-
         fun refresh() {
             if (!isAdded) return
-            val mlReady = ModelManager.isMalayalamVoiceReady(context)
-            mlStatus.text = if (mlReady) {
-                "${ui.installed} (${ModelManager.formatMb(ModelManager.malayalamVoiceBytes(context))})"
-            } else {
-                ui.mlVoiceHint
+            val bundled = ModelManager.isMalayalamVoiceBundled(context)
+            val ready = ModelManager.isMalayalamVoiceReady(context)
+            when {
+                bundled -> {
+                    mlStatus.text = ui.bundledOffline
+                    mlButton.visibility = View.GONE
+                }
+                ready -> {
+                    mlStatus.text = "${ui.installed} (${ModelManager.formatMb(ModelManager.malayalamVoiceBytes(context))})"
+                    mlButton.visibility = View.VISIBLE
+                    mlButton.text = ui.remove
+                }
+                else -> {
+                    mlStatus.text = ui.mlVoiceHint
+                    mlButton.visibility = View.VISIBLE
+                    mlButton.text = ui.download
+                }
             }
-            mlButton.text = if (mlReady) ui.remove else ui.download
-
-            val aiReady = ModelManager.isLlmReady(context)
-            aiStatus.text = if (aiReady) {
-                "${ui.installed} (${ModelManager.formatMb(ModelManager.llmBytes(context))})"
-            } else {
-                ui.catholicAiHint
-            }
-            aiButton.text = if (aiReady) ui.remove else ui.download
         }
 
         mlButton.setOnClickListener {
+            if (ModelManager.isMalayalamVoiceBundled(context)) return@setOnClickListener
             if (ModelManager.isMalayalamVoiceReady(context)) {
                 ModelManager.deleteMalayalamVoice(context)
                 refresh()
@@ -121,37 +120,6 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
                         if (!isAdded) return@downloadMalayalamVoice
                         mlProgress.visibility = View.GONE
                         mlButton.isEnabled = true
-                        if (res.isFailure) {
-                            android.widget.Toast.makeText(context, ui.downloadFailed, android.widget.Toast.LENGTH_LONG).show()
-                        }
-                        refresh()
-                    },
-                )
-            }
-        }
-
-        aiButton.setOnClickListener {
-            if (ModelManager.isLlmReady(context)) {
-                CatholicAiEngine.release()
-                ModelManager.deleteLlm(context)
-                refresh()
-            } else {
-                aiButton.isEnabled = false
-                aiProgress.visibility = View.VISIBLE
-                aiProgress.isIndeterminate = true
-                aiStatus.text = ui.downloading
-                ModelManager.downloadLlm(
-                    context = context,
-                    onProgress = { pct ->
-                        if (!isAdded) return@downloadLlm
-                        aiProgress.isIndeterminate = false
-                        aiProgress.progress = pct
-                        aiStatus.text = "${ui.downloading} $pct%"
-                    },
-                    onComplete = { res ->
-                        if (!isAdded) return@downloadLlm
-                        aiProgress.visibility = View.GONE
-                        aiButton.isEnabled = true
                         if (res.isFailure) {
                             android.widget.Toast.makeText(context, ui.downloadFailed, android.widget.Toast.LENGTH_LONG).show()
                         }

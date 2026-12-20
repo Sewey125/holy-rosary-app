@@ -231,22 +231,32 @@ class SherpaMalayalamListener(
         fun getOrLoad(context: Context): OfflineRecognizer {
             cached?.let { return it }
             check(ModelManager.isMalayalamVoiceReady(context)) {
-                "Malayalam offline model is not downloaded."
+                "Malayalam offline model is not available."
+            }
+            val bundled = ModelManager.isMalayalamVoiceBundled(context)
+            val modelPath = if (bundled) {
+                "${ModelManager.ASSET_ML_DIR}/model.int8.onnx"
+            } else {
+                ModelManager.malayalamModelFile(context).absolutePath
+            }
+            val tokensPath = if (bundled) {
+                "${ModelManager.ASSET_ML_DIR}/tokens.txt"
+            } else {
+                ModelManager.malayalamTokensFile(context).absolutePath
             }
             val config = OfflineRecognizerConfig(
                 featConfig = FeatureConfig(sampleRate = SAMPLE_RATE, featureDim = 80),
                 modelConfig = OfflineModelConfig(
-                    nemo = OfflineNemoEncDecCtcModelConfig(
-                        model = ModelManager.malayalamModelFile(context).absolutePath,
-                    ),
-                    tokens = ModelManager.malayalamTokensFile(context).absolutePath,
+                    nemo = OfflineNemoEncDecCtcModelConfig(model = modelPath),
+                    tokens = tokensPath,
                     numThreads = 2,
                     debug = false,
                     provider = "cpu",
                 ),
                 decodingMethod = "greedy_search",
             )
-            return OfflineRecognizer(assetManager = null, config = config).also { cached = it }
+            val assets = if (bundled) context.assets else null
+            return OfflineRecognizer(assetManager = assets, config = config).also { cached = it }
         }
     }
 

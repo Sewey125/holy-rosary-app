@@ -9,7 +9,7 @@ android {
 
     defaultConfig {
         applicationId "com.holyrosary.app"
-        minSdk 24
+        minSdk 21
         targetSdk 34
         versionCode 1
         versionName "1.0"
@@ -52,13 +52,10 @@ dependencies {
     implementation 'androidx.appcompat:appcompat:1.6.1'
     implementation 'com.google.android.material:material:1.10.0'
     implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
-    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1'
-    // Offline speech recognition (English Vosk model & Malayalam Sherpa-ONNX AAR are downloaded by CI)
+    // Offline speech recognition (English Vosk & Malayalam Sherpa-ONNX models are downloaded by CI)
     implementation 'net.java.dev.jna:jna:5.13.0@aar'
     implementation 'com.alphacephei:vosk-android:0.3.47@aar'
     implementation files('libs/sherpa-onnx-2.0.4.aar')
-    // On-device LLM inference (SmolLM2 135M GGUF via llama.cpp)
-    implementation 'io.github.ljcamargo:llamacpp-kotlin:0.1.0'
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.json:json:20240303'
     androidTestImplementation 'androidx.test.ext:junit:1.1.5'
@@ -66,12 +63,4 @@ dependencies {
     androidTestImplementation 'androidx.test:runner:1.5.2'
     androidTestImplementation 'androidx.test:rules:1.5.0'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
-}
-
-configurations.all {
-    resolutionStrategy {
-        // llamacpp-kotlin:0.1.0 declares core-ktx 1.15.0 (compileSdk 35); pin to 1.12.0 for compileSdk 34.
-        force 'androidx.core:core-ktx:1.12.0'
-        force 'androidx.core:core:1.12.0'
-    }
 }

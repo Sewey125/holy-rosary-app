@@ -32,7 +32,6 @@ class MainActivity : AppCompatActivity() {
         nav.menu.findItem(R.id.nav_today).title = ui.tabToday
         nav.menu.findItem(R.id.nav_rosary).title = ui.tabRosary
         nav.menu.findItem(R.id.nav_prayers).title = ui.tabPrayers
-        nav.menu.findItem(R.id.nav_ask).title = ui.tabAsk
         nav.menu.findItem(R.id.nav_settings).title = ui.tabSettings
     }
 
@@ -42,7 +41,6 @@ class MainActivity : AppCompatActivity() {
         val fragment: Fragment = when (itemId) {
             R.id.nav_rosary -> RosaryFragment()
             R.id.nav_prayers -> PrayersFragment()
-            R.id.nav_ask -> AskFragment()
             R.id.nav_settings -> SettingsFragment()
             else -> TodayFragment()
         }

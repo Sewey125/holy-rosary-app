@@ -439,15 +439,4 @@ class RosaryAppTest {
             onView(withId(R.id.counterText)).check(matches(withText("Hail Mary 1 of 3")))
         }
     }
-
-    @Test
-    fun askTabSearchesCatholicKnowledgeBase() {
-        ActivityScenario.launch(MainActivity::class.java).use {
-            openTab(R.id.nav_ask)
-            onView(withId(R.id.askTitle)).check(matches(withText("Ask about Catholicism")))
-            onView(withText("Why do Catholics pray the Rosary?")).perform(click())
-            onView(withId(R.id.sourcesHeader)).perform(scrollTo()).check(matches(isDisplayed()))
-            onView(withId(R.id.sourcesList)).check(matches(isDisplayed()))
-        }
-    }
 }

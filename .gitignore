@@ -44,8 +44,9 @@ apk/
 # Screenshots downloaded from the emulator test run
 test-screenshots/
 
-# Vosk speech model (downloaded by the build)
+# Vosk & Sherpa-ONNX speech models (downloaded by the build)
 app/src/main/assets/model-en-us/
+app/src/main/assets/model-ml/
 # Sherpa-ONNX AAR (downloaded by the build)
 app/libs/*.aar
 node_modules/

@@ -42,6 +42,20 @@ jobs:
         mkdir -p app/libs
         curl -sSL -o app/libs/sherpa-onnx-2.0.4.aar https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.4/sherpa-onnx-2.0.4.aar
 
+    - name: Cache Malayalam IndicConformer model
+      id: ml-cache
+      uses: actions/cache@v4
+      with:
+        path: app/src/main/assets/model-ml
+        key: indicconformer-ml-int8-v1
+
+    - name: Download Malayalam IndicConformer model
+      if: steps.ml-cache.outputs.cache-hit != 'true'
+      run: |
+        mkdir -p app/src/main/assets/model-ml
+        curl -sSL -o app/src/main/assets/model-ml/model.int8.onnx https://huggingface.co/akm9191/sherpa-onnx-indicconformer-ml-int8/resolve/main/model.int8.onnx
+        curl -sSL -o app/src/main/assets/model-ml/tokens.txt https://huggingface.co/akm9191/sherpa-onnx-indicconformer-ml-int8/resolve/main/tokens.txt
+
     - name: Cache Vosk speech model
       id: vosk-cache
       uses: actions/cache@v4
@@ -85,8 +99,7 @@ jobs:
         name: Holy Rosary v1.7
         body: |
           - Autosave and resume Rosary progress
-          - Offline Malayalam speech recognition (AI4Bharat IndicConformer via Sherpa-ONNX)
-          - Offline Catholic Q&A (SQLite FTS4 Catechism & Scripture search + optional SmolLM2 135M)
+          - Built-in offline Malayalam speech recognition (AI4Bharat IndicConformer via Sherpa-ONNX)
         files: |
           app/build/outputs/apk/debug/app-debug.apk
           app/build/outputs/apk/release/app-release-unsigned.apk
@@ -131,6 +144,20 @@ jobs:
       run: |
         mkdir -p app/libs
         curl -sSL -o app/libs/sherpa-onnx-2.0.4.aar https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.4/sherpa-onnx-2.0.4.aar
+
+    - name: Cache Malayalam IndicConformer model
+      id: ml-cache
+      uses: actions/cache@v4
+      with:
+        path: app/src/main/assets/model-ml
+        key: indicconformer-ml-int8-v1
+
+    - name: Download Malayalam IndicConformer model
+      if: steps.ml-cache.outputs.cache-hit != 'true'
+      run: |
+        mkdir -p app/src/main/assets/model-ml
+        curl -sSL -o app/src/main/assets/model-ml/model.int8.onnx https://huggingface.co/akm9191/sherpa-onnx-indicconformer-ml-int8/resolve/main/model.int8.onnx
+        curl -sSL -o app/src/main/assets/model-ml/tokens.txt https://huggingface.co/akm9191/sherpa-onnx-indicconformer-ml-int8/resolve/main/tokens.txt
 
     - name: Cache Vosk speech model
       id: vosk-cache
