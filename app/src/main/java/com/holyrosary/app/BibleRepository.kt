@@ -31,6 +31,20 @@ data class BibleSearchHit(
  */
 object BibleRepository {
 
+    private val CANONICAL_BOOKS = listOf(
+        "Genesis", "Exodus", "Leviticus", "Numbers", "Deuteronomy", "Josue", "Judges", "Ruth",
+        "1 Kings", "2 Kings", "3 Kings", "4 Kings", "1 Paralipomenon", "2 Paralipomenon",
+        "1 Esdras", "2 Esdras", "Tobias", "Judith", "Esther", "Job", "Psalms", "Proverbs",
+        "Ecclesiastes", "Canticles", "Wisdom", "Ecclesiasticus", "Isaias", "Jeremias",
+        "Lamentations", "Baruch", "Ezechiel", "Daniel", "Osee", "Joel", "Amos", "Abdias",
+        "Jonas", "Micheas", "Nahum", "Habacuc", "Sophonias", "Aggeus", "Zacharias",
+        "Malachias", "1 Machabees", "2 Machabees",
+        "Matthew", "Mark", "Luke", "John", "Acts", "Romans", "1 Corinthians", "2 Corinthians",
+        "Galatians", "Ephesians", "Philippians", "Colossians", "1 Thessalonians",
+        "2 Thessalonians", "1 Timothy", "2 Timothy", "Titus", "Philemon", "Hebrews", "James",
+        "1 Peter", "2 Peter", "1 John", "2 John", "3 John", "Jude", "Apocalypse",
+    )
+
     private val DEUTEROCANON_BOOKS = setOf(
         "Tobias", "Tobit", "Judith", "Wisdom", "Ecclesiasticus", "Sirach",
         "Baruch", "1 Machabees", "2 Machabees", "1 Maccabees", "2 Maccabees",
@@ -45,10 +59,17 @@ object BibleRepository {
         val jsonText = GZIPInputStream(input).bufferedReader(Charsets.UTF_8).use { it.readText() }
         val root = JSONObject(jsonText)
         val map = LinkedHashMap<String, JSONObject>(73)
+        for (book in CANONICAL_BOOKS) {
+            if (root.has(book)) {
+                map[book] = root.getJSONObject(book)
+            }
+        }
         val keys = root.keys()
         while (keys.hasNext()) {
             val book = keys.next()
-            map[book] = root.getJSONObject(book)
+            if (!map.containsKey(book)) {
+                map[book] = root.getJSONObject(book)
+            }
         }
         return map
     }
