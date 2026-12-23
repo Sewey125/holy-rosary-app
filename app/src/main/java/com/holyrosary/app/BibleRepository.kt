@@ -79,7 +79,7 @@ object BibleRepository {
         synchronized(this) {
             cached?.let { return it }
             val loaded = context.applicationContext.assets
-                .open("catholic_bible_en.json.gz")
+                .open("catholic_bible_en.bin")
                 .use { parseGzipStream(it) }
             cached = loaded
             return loaded

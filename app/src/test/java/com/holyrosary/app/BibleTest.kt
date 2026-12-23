@@ -9,7 +9,7 @@ import java.io.File
 
 class BibleTest {
 
-    private fun assetStream() = File("src/main/assets/catholic_bible_en.json.gz").inputStream()
+    private fun assetStream() = File("src/main/assets/catholic_bible_en.bin").inputStream()
 
     @Test
     fun bundledCatholicBibleHas73BooksIncludingDeuterocanon() {

@@ -31,6 +31,10 @@ android {
         }
     }
 
+    androidResources {
+        noCompress += ["bin", "gz"]
+    }
+
     buildTypes {
         release {
             minifyEnabled false
