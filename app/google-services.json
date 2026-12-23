@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "408200980540",
+    "project_id": "holy-rosary-app-sync",
+    "storage_bucket": "holy-rosary-app-sync.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:408200980540:android:051f233b91e0c58da83b39",
+        "android_client_info": {
+          "package_name": "com.holyrosary.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "408200980540-vmg1pvakq1u677qqm6f5tlrld5un9n9g.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.holyrosary.app",
+            "certificate_hash": "a3fde48e34f4b255de2893159a25016ffef0d61f"
+          }
+        },
+        {
+          "client_id": "408200980540-lt955iunfjcrq2u7vi60ugic1qphmski.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAP-E8AYera8vWjgQu0yrxElYe-fdQGPjk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "408200980540-lt955iunfjcrq2u7vi60ugic1qphmski.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
