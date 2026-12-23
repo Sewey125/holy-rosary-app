@@ -124,6 +124,15 @@ data class UiText(
     val useGoogleVoice: String,
     val downloadFailed: String,
     val bundledOffline: String,
+    // Google Sign-In & Cloud Backup
+    val accountSection: String,
+    val signInGoogle: String,
+    val signOut: String,
+    val syncNow: String,
+    val cloudBackupHint: String,
+    val signedInAs: String,
+    val syncDone: String,
+    val signInFailed: String,
 ) {
     /** "Week 2 of Annunciation" style label. */
     fun seasonWeek(season: String, week: Int) = weekOf.replace("%s", season).replace("%d", week.toString())
@@ -245,6 +254,14 @@ object Ui {
         useGoogleVoice = "Use Google voice",
         downloadFailed = "Download failed. Check your internet connection and try again.",
         bundledOffline = "Built-in offline model ready",
+        accountSection = "Google Cloud Backup",
+        signInGoogle = "Sign in with Google",
+        signOut = "Sign out",
+        syncNow = "Sync now",
+        cloudBackupHint = "Sign in with Google so your Prayer Record, streaks, and saved Rosary stay safe across updates.",
+        signedInAs = "Signed in as",
+        syncDone = "Progress synced with Google",
+        signInFailed = "Google sign-in could not be completed.",
     )
 
     val ML = UiText(
@@ -361,6 +378,14 @@ object Ui {
         useGoogleVoice = "Google ശബ്ദം ഉപയോഗിക്കുക",
         downloadFailed = "ഡൗൺലോഡ് പരാജയപ്പെട്ടു. ഇന്റർനെറ്റ് പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.",
         bundledOffline = "ഓഫ്‌ലൈൻ മോഡൽ സജ്ജമാണ്",
+        accountSection = "Google ക്ലൗഡ് ബാക്കപ്പ്",
+        signInGoogle = "Google വഴി ലോഗിൻ ചെയ്യുക",
+        signOut = "ലോഗ് ഔട്ട്",
+        syncNow = "ഇപ്പോൾ സിങ്ക് ചെയ്യുക",
+        cloudBackupHint = "അപ്ഡേറ്റുകൾക്കിടയിൽ പ്രാർത്ഥനാ രേഖയും ജപമാല സ്ഥാനവും നഷ്ടപ്പെടാതിരിക്കാൻ Google വഴി ലോഗിൻ ചെയ്യൂ.",
+        signedInAs = "ലോഗിൻ:",
+        syncDone = "പ്രാർത്ഥനാ രേഖ സിങ്ക് ചെയ്തു",
+        signInFailed = "Google ലോഗിൻ പൂർത്തിയാക്കാനായില്ല.",
     )
 
     fun of(lang: Lang): UiText = if (lang == Lang.ML) ML else EN
@@ -375,20 +400,35 @@ object Settings {
             it.name == context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getString("lang", null)
         } ?: Lang.EN
 
-    fun setLang(context: Context, lang: Lang) =
+    fun setLang(context: Context, lang: Lang) {
+        setLangWithoutSync(context, lang)
+        CloudSync.pushIfSignedIn(context)
+    }
+
+    fun setLangWithoutSync(context: Context, lang: Lang) =
         context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putString("lang", lang.name).apply()
 
     fun akhanda(context: Context): Boolean =
         context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean("akhanda", false)
 
-    fun setAkhanda(context: Context, on: Boolean) =
+    fun setAkhanda(context: Context, on: Boolean) {
+        setAkhandaWithoutSync(context, on)
+        CloudSync.pushIfSignedIn(context)
+    }
+
+    fun setAkhandaWithoutSync(context: Context, on: Boolean) =
         context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean("akhanda", on).apply()
 
     /** Which rite the calendar shows: true for Syro-Malabar (the default), false for Latin. */
     fun syroMalabar(context: Context): Boolean =
         context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getBoolean("syro_malabar", true)
 
-    fun setSyroMalabar(context: Context, on: Boolean) =
+    fun setSyroMalabar(context: Context, on: Boolean) {
+        setSyroMalabarWithoutSync(context, on)
+        CloudSync.pushIfSignedIn(context)
+    }
+
+    fun setSyroMalabarWithoutSync(context: Context, on: Boolean) =
         context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean("syro_malabar", on).apply()
 
     fun clear(context: Context) =

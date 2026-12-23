@@ -29,14 +29,24 @@ object RosaryProgress {
             clear(context)
             return
         }
-        prefs(context).edit().putString(KEY, toJson(saved)).apply()
+        replaceWithoutSync(context, saved)
+        CloudSync.pushIfSignedIn(context)
     }
 
     fun load(context: Context): SavedRosary? =
         fromJson(prefs(context).getString(KEY, null))?.takeIf { isResumable(it) }
 
     fun clear(context: Context) {
-        prefs(context).edit().remove(KEY).apply()
+        replaceWithoutSync(context, null)
+        CloudSync.pushIfSignedIn(context)
+    }
+
+    fun replaceWithoutSync(context: Context, saved: SavedRosary?) {
+        if (saved == null || !isResumable(saved)) {
+            prefs(context).edit().remove(KEY).apply()
+        } else {
+            prefs(context).edit().putString(KEY, toJson(saved)).apply()
+        }
     }
 
     fun isResumable(saved: SavedRosary): Boolean {

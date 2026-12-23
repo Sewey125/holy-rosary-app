@@ -26,6 +26,11 @@ object PrayerLog {
 
     fun record(context: Context, set: MysterySet, hailMarys: Int, now: Date = Date()) {
         val entries = load(context) + PrayedRosary(LiturgicalCalendar.key(now), set.name, hailMarys)
+        replaceAllWithoutSync(context, entries)
+        CloudSync.pushIfSignedIn(context)
+    }
+
+    fun replaceAllWithoutSync(context: Context, entries: List<PrayedRosary>) {
         prefs(context).edit().putString(KEY, toJson(entries)).apply()
     }
 

@@ -25,6 +25,21 @@ class MainActivity : AppCompatActivity() {
         }
         RosaryReminder.schedule(this)
         askForNotifications()
+        if (CloudSync.currentUser(this) != null) {
+            CloudSync.sync(this) { res ->
+                if (res.isSuccess && !isFinishing && !isDestroyed) {
+                    val lang = Settings.lang(this)
+                    supportFragmentManager.fragments.forEach { f ->
+                        f.view?.let { v ->
+                            RosaryResumeCard.bind(v, lang)
+                            if (v.findViewById<android.view.View>(R.id.prayerRecordCard) != null) {
+                                PrayerRecordCard.bind(v, lang)
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     private fun applyTabTitles() {

@@ -1,0 +1,109 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // This security rules file assumes the following data structures:
+    //
+    // Collection: users
+    // Document ID: {userId} (must match authenticated Firebase Auth UID)
+    // Fields:
+    //   - prayerLogJson: string (optional, 0..200000 chars) - JSON array of completed Rosaries
+    //   - rosaryProgressJson: string (optional, 0..5000 chars) - JSON of in-progress Rosary
+    //   - lang: string (optional, 'EN' or 'ML') - User's preferred prayer language
+    //   - akhanda: bool (optional) - Akhanda Japam mode preference
+    //   - syroMalabar: bool (optional) - Syro-Malabar rite preference
+    //   - updatedAt: int (>= 0) or timestamp (optional) - Last sync timestamp
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user owns the document by UID path
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Validate that the document contains only the allowed fields
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate optional string (if present, must be string within length bounds)
+    function isValidOptionalString(field, minLen, maxLen) {
+      return !(field in request.resource.data) ||
+             (request.resource.data[field] is string &&
+              request.resource.data[field].size() >= minLen &&
+              request.resource.data[field].size() <= maxLen);
+    }
+
+    // Validate optional boolean (if present, must be bool)
+    function isValidOptionalBool(field) {
+      return !(field in request.resource.data) ||
+             request.resource.data[field] is bool;
+    }
+
+    // Validate optional language code ('EN' or 'ML')
+    function isValidOptionalLang(field) {
+      return !(field in request.resource.data) ||
+             (request.resource.data[field] is string &&
+              request.resource.data[field] in ['EN', 'ML']);
+    }
+
+    // Validate optional updatedAt (if present, must be a non-negative int or timestamp)
+    function isValidOptionalTimestampOrInt(field) {
+      return !(field in request.resource.data) ||
+             request.resource.data[field] is timestamp ||
+             (request.resource.data[field] is int &&
+              request.resource.data[field] >= 0);
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in both create and update)
+    // ===============================================================
+
+    function isValidUserSyncDoc() {
+      return hasOnlyAllowedFields([
+               'prayerLogJson',
+               'rosaryProgressJson',
+               'lang',
+               'akhanda',
+               'syroMalabar',
+               'updatedAt'
+             ]) &&
+             isValidOptionalString('prayerLogJson', 0, 200000) &&
+             isValidOptionalString('rosaryProgressJson', 0, 5000) &&
+             isValidOptionalLang('lang') &&
+             isValidOptionalBool('akhanda') &&
+             isValidOptionalBool('syroMalabar') &&
+             isValidOptionalTimestampOrInt('updatedAt');
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUserSyncDoc();
+      allow update: if isOwner(userId) && isValidUserSyncDoc();
+      allow delete: if isOwner(userId);
+    }
+
+    // Default deny for all other collections and subcollections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
