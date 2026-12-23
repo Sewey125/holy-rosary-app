@@ -42,6 +42,7 @@ class RosaryAppTest {
         Settings.clear(context)
         PrayerLog.clear(context)
         RosaryProgress.clear(context)
+        BibleProgress.clear(context)
         SeasonTheme.overrideColor = null
     }
 
@@ -437,6 +438,18 @@ class RosaryAppTest {
             onView(withId(R.id.resumeCard)).perform(scrollTo()).check(matches(isDisplayed()))
             onView(withId(R.id.resumeButton)).perform(scrollTo(), click())
             onView(withId(R.id.counterText)).check(matches(withText("Hail Mary 1 of 3")))
+        }
+    }
+
+    @Test
+    fun bibleTabListsCatholicBooks() {
+        ActivityScenario.launch(MainActivity::class.java).use {
+            openTab(R.id.nav_bible)
+            onView(withId(R.id.bibleTitle)).check(matches(isDisplayed()))
+            onView(withText("Genesis")).check(matches(isDisplayed()))
+            onView(withId(R.id.filterDeut)).perform(click())
+            onView(withText("Tobias")).check(matches(isDisplayed()))
+            Screenshots.take("22_bible_deuterocanon")
         }
     }
 }

@@ -120,9 +120,11 @@ object CloudSync {
         val user = currentUser(app) ?: return
         val db = runCatching { FirebaseFirestore.getInstance() }.getOrNull() ?: return
         val saved = RosaryProgress.load(app)
+        val savedBible = BibleProgress.load(app)
         val payload = hashMapOf<String, Any>(
             "prayerLogJson" to PrayerLog.toJson(PrayerLog.load(app)),
             "rosaryProgressJson" to (saved?.let { RosaryProgress.toJson(it) } ?: ""),
+            "bibleProgressJson" to (savedBible?.let { BibleProgress.toJson(it) } ?: ""),
             "lang" to Settings.lang(app).name,
             "akhanda" to Settings.akhanda(app),
             "syroMalabar" to Settings.syroMalabar(app),
@@ -154,6 +156,10 @@ object CloudSync {
                     val cloudProgress = RosaryProgress.fromJson(doc.getString("rosaryProgressJson"))
                     val mergedProgress = chooseNewerProgress(RosaryProgress.load(app), cloudProgress)
                     RosaryProgress.replaceWithoutSync(app, mergedProgress)
+
+                    val cloudBible = BibleProgress.fromJson(doc.getString("bibleProgressJson"))
+                    val mergedBible = BibleProgress.chooseNewer(BibleProgress.load(app), cloudBible)
+                    BibleProgress.replaceWithoutSync(app, mergedBible)
 
                     // Only restore settings if local hasn't been customized yet or cloud is newer
                     if (PrayerLog.load(app) == cloudEntries) {

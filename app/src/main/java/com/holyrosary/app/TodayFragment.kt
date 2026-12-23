@@ -147,6 +147,7 @@ class TodayFragment : Fragment(R.layout.fragment_today) {
         }
 
         view.findViewById<TextView>(R.id.recordHeader).text = ui.prayerRecord
+        bindQuickCards(view)
         RosaryResumeCard.bind(view, lang)
         PrayerRecordCard.bind(view, lang)
 
@@ -204,8 +205,35 @@ class TodayFragment : Fragment(R.layout.fragment_today) {
     override fun onResume() {
         super.onResume()
         view?.let {
+            bindQuickCards(it)
             RosaryResumeCard.bind(it, lang)
             PrayerRecordCard.bind(it, lang) // a Rosary may have just been finished
+        }
+    }
+
+    private fun bindQuickCards(view: View) {
+        val context = context ?: return
+        val todaysSet = MysterySet.forToday()
+        view.findViewById<TextView>(R.id.quickRosaryTitle).text = ui.prayTodaysRosary
+        view.findViewById<TextView>(R.id.quickRosarySubtitle).text = todaysSet.displayName(lang)
+        view.findViewById<View>(R.id.quickRosaryCard).setOnClickListener {
+            val perDecade = if (Settings.akhanda(context)) RosarySequence.AKHANDA else RosarySequence.STANDARD
+            startActivity(PrayerActivity.intent(context, todaysSet, lang, perDecade))
+        }
+
+        val savedBible = BibleProgress.load(context)
+        view.findViewById<TextView>(R.id.quickBibleTitle).text = ui.holyBible
+        view.findViewById<TextView>(R.id.quickBibleSubtitle).text = if (savedBible != null) {
+            "${ui.continueReading} ${savedBible.book} ${savedBible.chapter}"
+        } else {
+            ui.bibleSubtitleDefault
+        }
+        view.findViewById<View>(R.id.quickBibleCard).setOnClickListener {
+            if (savedBible != null) {
+                startActivity(BibleReaderActivity.intent(context, savedBible.book, savedBible.chapter, savedBible.scrollY))
+            } else {
+                (activity as? MainActivity)?.selectTab(R.id.nav_bible)
+            }
         }
     }
 

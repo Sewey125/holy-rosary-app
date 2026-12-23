@@ -46,6 +46,7 @@ class MainActivity : AppCompatActivity() {
         val ui = Ui.of(Settings.lang(this))
         nav.menu.findItem(R.id.nav_today).title = ui.tabToday
         nav.menu.findItem(R.id.nav_rosary).title = ui.tabRosary
+        nav.menu.findItem(R.id.nav_bible).title = ui.tabBible
         nav.menu.findItem(R.id.nav_prayers).title = ui.tabPrayers
         nav.menu.findItem(R.id.nav_settings).title = ui.tabSettings
     }
@@ -55,6 +56,7 @@ class MainActivity : AppCompatActivity() {
         if (supportFragmentManager.findFragmentByTag(tag)?.isVisible == true) return
         val fragment: Fragment = when (itemId) {
             R.id.nav_rosary -> RosaryFragment()
+            R.id.nav_bible -> BibleFragment()
             R.id.nav_prayers -> PrayersFragment()
             R.id.nav_settings -> SettingsFragment()
             else -> TodayFragment()

@@ -56,6 +56,8 @@ class PrayerActivity : AppCompatActivity(), VoiceListener.Callback {
     private lateinit var mysteryImage: ImageView
     private lateinit var rosaryView: RosaryView
     private lateinit var loopLabel: TextView
+    private lateinit var decadeDots: android.widget.LinearLayout
+    private lateinit var mysterySetHeader: TextView
     private lateinit var previousButton: Button
     private lateinit var nextButton: Button
     private lateinit var micButton: Button
@@ -109,6 +111,9 @@ class PrayerActivity : AppCompatActivity(), VoiceListener.Callback {
         mysteryImage = findViewById(R.id.mysteryImage)
         rosaryView = findViewById(R.id.rosaryView)
         loopLabel = findViewById(R.id.loopLabel)
+        decadeDots = findViewById(R.id.decadeDots)
+        mysterySetHeader = findViewById(R.id.mysterySetHeader)
+        mysterySetHeader.text = set.displayName(lang)
         previousButton = findViewById(R.id.previousButton)
         nextButton = findViewById(R.id.nextButton)
         micButton = findViewById(R.id.micButton)
@@ -335,7 +340,19 @@ class PrayerActivity : AppCompatActivity(), VoiceListener.Callback {
         }
 
         prayerName.text = step.prayerName
-        prayerText.text = step.text
+        val splitIdx = step.text.indexOf("\n\n")
+        if (splitIdx > 0 && step.kind == PrayerKind.HAIL_MARY) {
+            val sp = android.text.SpannableString(step.text)
+            sp.setSpan(
+                android.text.style.StyleSpan(android.graphics.Typeface.ITALIC),
+                splitIdx + 2,
+                step.text.length,
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+            )
+            prayerText.text = sp
+        } else {
+            prayerText.text = step.text
+        }
         prayerScroll.scrollTo(0, 0)
 
         loopLabel.text = step.prayerName
@@ -354,9 +371,42 @@ class PrayerActivity : AppCompatActivity(), VoiceListener.Callback {
         }
         counterText.visibility = if (counterText.text.isEmpty()) View.GONE else View.VISIBLE
 
+        renderDecadeDots(inDecade, hailMaryTotal, step.hailMaryNumber, beadsSaid)
+
         rosaryView.contentDescription = counterText.text.ifEmpty { step.prayerName }
         previousButton.isEnabled = index > 0
         nextButton.text = if (index == steps.lastIndex) ui.finish else ui.next
+    }
+
+    private fun renderDecadeDots(inDecade: Boolean, total: Int, currentNum: Int, beadsSaid: Int) {
+        if (!inDecade || total != RosarySequence.STANDARD) {
+            decadeDots.visibility = View.GONE
+            return
+        }
+        decadeDots.visibility = View.VISIBLE
+        decadeDots.removeAllViews()
+        val density = resources.displayMetrics.density
+        val dotPx = (6 * density).toInt()
+        val activePx = (8 * density).toInt()
+        val marginPx = (3 * density).toInt()
+        for (i in 1..10) {
+            val isCurrent = i == currentNum
+            val isSaid = i < currentNum || (currentNum == 0 && i <= beadsSaid)
+            val dot = View(this).apply {
+                val size = if (isCurrent) activePx else dotPx
+                layoutParams = android.widget.LinearLayout.LayoutParams(size, size).apply {
+                    marginStart = marginPx
+                    marginEnd = marginPx
+                }
+                setBackgroundResource(if (isCurrent || isSaid) R.drawable.bg_bead_prayed else R.drawable.bg_bead_unprayed)
+                alpha = when {
+                    isCurrent -> 1f
+                    isSaid -> 0.55f
+                    else -> 0.85f
+                }
+            }
+            decadeDots.addView(dot)
+        }
     }
 
     /** All Hail Marys of a mystery done: buzz, chime and show a banner (no pop-up, so voice keeps going). */

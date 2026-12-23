@@ -133,6 +133,21 @@ data class UiText(
     val signedInAs: String,
     val syncDone: String,
     val signInFailed: String,
+    // Holy Bible & v2.0 Home
+    val tabBible: String,
+    val holyBible: String,
+    val continueReading: String,
+    val bibleSubtitleDefault: String,
+    val prayTodaysRosary: String,
+    val searchBibleHint: String,
+    val allBooks: String,
+    val oldTestament: String,
+    val deuterocanon: String,
+    val newTestament: String,
+    val chaptersLabel: (Int) -> String,
+    val chapterOf: (String, Int, Int) -> String,
+    val prevChapter: String,
+    val nextChapter: String,
 ) {
     /** "Week 2 of Annunciation" style label. */
     fun seasonWeek(season: String, week: Int) = weekOf.replace("%s", season).replace("%d", week.toString())
@@ -262,6 +277,20 @@ object Ui {
         signedInAs = "Signed in as",
         syncDone = "Progress synced with Google",
         signInFailed = "Google sign-in could not be completed.",
+        tabBible = "Bible",
+        holyBible = "Holy Bible",
+        continueReading = "Continue",
+        bibleSubtitleDefault = "73 Catholic Books · Offline",
+        prayTodaysRosary = "Pray Today's Rosary",
+        searchBibleHint = "Search verses (e.g. Shepherd, Grace)…",
+        allBooks = "All (73)",
+        oldTestament = "Old Testament",
+        deuterocanon = "Deuterocanon",
+        newTestament = "New Testament",
+        chaptersLabel = { c -> if (c == 1) "1 chapter" else "$c chapters" },
+        chapterOf = { b, c, total -> "$b · Chapter $c of $total" },
+        prevChapter = "Previous",
+        nextChapter = "Next",
     )
 
     val ML = UiText(
@@ -386,6 +415,20 @@ object Ui {
         signedInAs = "ലോഗിൻ:",
         syncDone = "പ്രാർത്ഥനാ രേഖ സിങ്ക് ചെയ്തു",
         signInFailed = "Google ലോഗിൻ പൂർത്തിയാക്കാനായില്ല.",
+        tabBible = "ബൈബിൾ",
+        holyBible = "വിശുദ്ധ ബൈബിൾ",
+        continueReading = "തുടരുക:",
+        bibleSubtitleDefault = "73 കത്തോലിക്കാ പുസ്തകങ്ങൾ",
+        prayTodaysRosary = "ഇന്നത്തെ ജപമാല",
+        searchBibleHint = "വാക്യങ്ങൾ തിരയുക (ഇംഗ്ലീഷ്)…",
+        allBooks = "എല്ലാം (73)",
+        oldTestament = "പഴയ നിയമം",
+        deuterocanon = "ഡ്യൂട്ടെറോകാനൻ",
+        newTestament = "പുതിയ നിയമം",
+        chaptersLabel = { c -> "$c അദ്ധ്യായങ്ങൾ" },
+        chapterOf = { b, c, total -> "$b · $c / $total" },
+        prevChapter = "മുമ്പത്തെ",
+        nextChapter = "അടുത്തത്",
     )
 
     fun of(lang: Lang): UiText = if (lang == Lang.ML) ML else EN
