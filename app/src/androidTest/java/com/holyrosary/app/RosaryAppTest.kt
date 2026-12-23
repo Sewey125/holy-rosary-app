@@ -446,9 +446,10 @@ class RosaryAppTest {
         ActivityScenario.launch(MainActivity::class.java).use {
             openTab(R.id.nav_bible)
             onView(withId(R.id.bibleTitle)).check(matches(isDisplayed()))
-            onView(withText("Genesis")).check(matches(isDisplayed()))
-            onView(withId(R.id.filterDeut)).perform(click())
-            onView(withText("Tobias")).check(matches(isDisplayed()))
+            Thread.sleep(2500) // BibleRepository loads and parses the 73-book asset on a background thread
+            onView(withText("Genesis")).perform(scrollTo()).check(matches(isDisplayed()))
+            onView(withId(R.id.filterDeut)).perform(scrollTo(), click())
+            onView(withText("Tobias")).perform(scrollTo()).check(matches(isDisplayed()))
             Screenshots.take("22_bible_deuterocanon")
         }
     }
